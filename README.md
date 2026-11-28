@@ -10,6 +10,12 @@ citada; la decisión final es del farmacéutico. Los microservicios (Recetas,
 Inventario, Dispensación, Autenticación/Usuarios) se simulan en SQLite y JSON;
 el único servicio externo es el LLM.
 
+Los **medicamentos, dosis e interacciones son información farmacológica general
+real** (warfarina, aspirina, paracetamol, losartán, etc.). La cadena, los
+pacientes, los RUT, las recetas y los farmacéuticos son ficticios para no usar
+datos personales. El conjunto es una simulación educativa y **no debe usarse
+para decisiones clínicas reales**.
+
 ## Requisitos
 
 - Python 3.11 o superior (probado con 3.13.9).
@@ -96,23 +102,33 @@ plazo entre dos `thread_id` distintos.
 ```text
 data/
   recetaya.db                # generado por cargar_datos.py (ignorado)
-  fichas/                    # fichas_x/y/z/v/w.md + protocolo_retencion.md
+  fichas/                    # 16 fichas reales + protocolo_retencion.md
   externo/api_sanitaria.json # API sanitaria simulada
+  evaluacion/escenarios.json # escenarios de la Evaluación 3
   chroma/                    # Chroma local: RAG y memoria (ignorado)
 src/
   config.py                  # .env, rutas, LLM y embeddings según PROVEEDOR
   db.py                      # conexión y esquema SQLite
-  cargar_datos.py            # recarga idempotente de datos ficticios
+  cargar_datos.py            # recarga idempotente de datos simulados
   rag.py                     # indexar() y buscar() sobre fichas
   memoria.py                 # memoria de largo plazo en Chroma
   herramientas.py            # las 6 herramientas @tool
   prompts.py                 # prompts de sistema, planificación y memoria
   grafo.py                   # estado, nodos, aristas y compilación
   demo.py                    # 5 casos guionados
+  trazas.py                  # callback Trazador y logging JSON
+  metricas.py                # métricas puras
+  evaluar.py                 # CLI de escenarios y lotes
+  analizar_logs.py           # hallazgos y comparación de lotes
+dashboard/
+  app.py                     # Streamlit + Plotly (solo lee runs/)
+runs/                        # lotes generados (spans, resultados, resumen)
 tests/
   test_herramientas.py
   test_grafo.py
   test_memoria.py
+  test_metricas.py
+  test_trazas.py
 .env.example
 .gitignore
 pytest.ini
@@ -138,6 +154,22 @@ requirements.txt
 Memoria de corto plazo: `InMemorySaver` por `thread_id` (en LangGraph 1.x,
 `MemorySaver` se llama `InMemorySaver`). Memoria de largo plazo: Chroma con
 `user_id` y un id determinista por hecho.
+
+## Datos simulados
+
+- 15 pacientes ficticios con RUT inventados.
+- 19 recetas en 5 sucursales: Santiago Centro, Providencia, Maipú, Las Condes y La Florida.
+- 26 ítems de receta con dosis reales de referencia.
+- 45 filas de inventario.
+- 3 dispensaciones históricas en la carga inicial (la demo agrega una al dispensar R-1001).
+- 16 fichas técnicas reales (warfarina, aspirina, paracetamol, losartán,
+  ibuprofeno, amoxicilina, omeprazol, metformina, atorvastatina, clonazepam,
+  enalapril, amlodipino, diclofenac, acetaminofén, amoxicilina trihidrato y
+  losartán potásico) más el protocolo de recetas retenidas.
+
+En esta simulación, "bioequivalente" se usa para presentaciones con la misma
+fracción activa (por ejemplo, losartán y losartán potásico). La bioequivalencia
+regulatoria se determina producto a producto, no solo por el principio activo.
 
 ## Herramientas por tipo y microservicio
 
@@ -191,7 +223,7 @@ herramienta, para no insistir con un servicio caído.
 
 ```powershell
 python -m pytest
-# 21 passed
+# 32 passed
 ```
 
 - `test_herramientas.py`: receta inexistente, interacción, falta de
@@ -200,16 +232,90 @@ python -m pytest
   base SQLite temporal y un doble de `rag.buscar`.
 - `test_grafo.py`: enmascaramiento, decisión de replanificar/salir del bucle y
   limpieza de hechos de memoria.
-- `test_memoria.py`: ids deterministas, filtro de datos de pacientes y rechazo
-  de consultas puntuales como hechos estables.
+- `test_memoria.py`: ids deterministas, filtro de datos de pacientes, rechazo
+  de consultas puntuales y la bandera `OPTIMIZAR_MEMORIA` en ambos estados.
+- `test_metricas.py`: percentiles, precisión, consistencia y costo.
+- `test_trazas.py`: spans de nodos/LLM/herramientas, tokens, errores
+  enmascarados, PII fuera de los archivos, `invoke` vs `stream` y contador de
+  eventos de seguridad.
 
-Ninguna prueba llama al LLM ni a embeddings.
+Ninguna prueba llama al LLM ni a embeddings reales.
+
+## Observabilidad (Evaluación 3)
+
+La observabilidad se conecta por callbacks y no cambia el comportamiento del
+agente. Todo corre local; no se usan servicios en la nube.
+
+```mermaid
+flowchart LR
+  A[data/evaluacion/escenarios.json] --> B[src/evaluar.py]
+  B --> C[Grafo + Trazador]
+  C --> D[runs/lote/spans.jsonl<br/>resultados.jsonl<br/>eventos.log]
+  D --> E[src/analizar_logs.py]
+  D --> F[dashboard/app.py]
+  E --> G[hallazgos.md y hallazgos.json]
+```
+
+| Componente | Qué hace |
+|---|---|
+| `src/trazas.py` | Callback `Trazador`: spans de turno, nodo, LLM y herramienta; tokens; errores enmascarados; logging JSON y contador de eventos de seguridad. |
+| `src/metricas.py` | Funciones puras: precisión, consistencia, errores, latencia, recursos y costo. |
+| `src/evaluar.py` | Ejecuta escenarios con repeticiones, recarga la BD, aísla usuarios de memoria y escribe el lote. |
+| `src/analizar_logs.py` | Cuellos de botella, fallas, anomalías, patrones y comparación entre lotes. |
+| `dashboard/app.py` | Streamlit + Plotly, solo lee `runs/`; nunca llama al LLM. |
+
+Comandos:
+
+```powershell
+python -m src.evaluar --lote baseline --repeticiones 2 --pausa 1
+python -m src.evaluar --lote optimizado --repeticiones 2 --pausa 1 --optimizar
+python -m src.analizar_logs --lote optimizado --comparar baseline
+streamlit run dashboard/app.py
+python src/chat.py --trazar
+```
+
+- Precisión de herramientas: las esperadas están entre las usadas y no se usan
+  las prohibidas.
+- Precisión de contenido: la respuesta contiene todo `debe_contener` y nada de
+  `no_debe_contener`, sin distinguir mayúsculas ni tildes.
+- Consistencia: repeticiones y reformulaciones con el mismo conjunto de
+  herramientas y el mismo resultado.
+- Latencia: p50/p95/max por turno y por nodo; porcentaje del tiempo total.
+- Recursos: llamadas al LLM, tokens, CPU y memoria RSS. El costo usa por
+  defecto USD 0.30 de entrada y USD 2.50 de salida por 1M de tokens para
+  `gemini-3.5-flash-lite`; se puede sobrescribir con
+  `PRECIO_ENTRADA_USD_1M`/`PRECIO_SALIDA_USD_1M`. Con 0, el dashboard dice
+  "costo no configurado".
+- La mejora `OPTIMIZAR_MEMORIA=1` evita la llamada al LLM de `guardar_memoria`
+  cuando el mensaje no tiene un hecho estable en primera persona. Por defecto
+  está apagada.
+
+Los logs y spans pasan por `_enmascarar` antes de escribirse. Los prompts no se
+guardan salvo `LOG_PROMPTS=1`; aun así se enmascaran y truncan.
+
+Resultados de las corridas locales (16 escenarios, 2 repeticiones, 36 turnos):
+
+| Métrica | Baseline | Optimizado |
+|---|---:|---:|
+| Exactitud global | 97.22% | 100.00% |
+| Precisión de herramientas | 100.00% | 100.00% |
+| Consistencia entre repeticiones | 91.67% | 91.67% |
+| Latencia p50 | 4550.1 ms | 3525.7 ms |
+| Latencia p95 | 9638.9 ms | 7984.8 ms |
+| Llamadas al LLM | 165 | 134 |
+| LLM por turno | 4.58 | 3.72 |
+| Tokens por turno | 3978.8 | 3938.2 |
+| Costo estimado | USD 0.054483 | USD 0.054844 |
+
+El informe borrador con hallazgos, seguridad y referencias está en
+`docs/evaluacion3/informe_borrador.md`; los lotes quedan en `runs/baseline/` y
+`runs/optimizado/`.
 
 ## Decisiones de diseño
 
 - **RAG con contexto**: cada fragmento incluye el título de la ficha. Sin él,
   todas las secciones "Interacciones" quedaban casi empatadas y "interacciones
-  de X" no devolvía `ficha_x.md` primero.
+  de Warfarina" no devolvía `ficha_warfarina.md` primero.
 - **Salida temprana ante error**: el agente no reintenta una herramienta caída;
   se replanifica. Además evita enviar a Gemini un `tool_call` sin respuesta
   (error de *model prefilling*).
@@ -221,7 +327,9 @@ Ninguna prueba llama al LLM ni a embeddings.
 
 ## Limitaciones
 
-- Datos y fichas ficticios; **no usar en decisiones clínicas reales**.
+- La cadena, los pacientes, RUT y recetas son ficticios; los medicamentos,
+  dosis e interacciones son información farmacológica general real. **No usar
+  en decisiones clínicas reales**.
 - Microservicios simulados en SQLite/JSON; la reserva asíncrona real
   (SQS + Lambda) se representa con los estados de la receta.
 - Chroma y SQLite son locales y sin cifrado; no hay autenticación real.

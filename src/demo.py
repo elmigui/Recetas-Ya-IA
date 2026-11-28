@@ -3,7 +3,7 @@
 Ejecuta 5 casos, imprime la respuesta y las decisiones de cada uno, y deja una
 pausa entre casos para respetar el limite del nivel gratuito de Gemini.
 
-La demo es autocontenida: recarga los datos ficticios, reindexa las fichas y
+La demo es autocontenida: recarga los datos simulados, reindexa las fichas y
 limpia solo la memoria del usuario de demo, para poder repetirla sin arrastrar
 estado de ejecuciones anteriores.
 """
@@ -69,7 +69,7 @@ def verificar_dispensacion() -> None:
         ).fetchone()[0]
         stock = conn.execute(
             "SELECT unidades FROM inventario "
-            "WHERE principio_activo = 'Z' AND sucursal = 'Centro'"
+            "WHERE principio_activo = 'Paracetamol' AND sucursal = 'Santiago Centro'"
         ).fetchone()["unidades"]
     finally:
         conn.close()
@@ -78,7 +78,7 @@ def verificar_dispensacion() -> None:
     print("VERIFICACION FINAL")
     print(
         f"R-1001: {estado} | dispensaciones: {total} | "
-        f"stock Z Centro: {stock}"
+        f"stock Paracetamol Santiago Centro: {stock}"
     )
 
 
@@ -86,7 +86,7 @@ def main() -> None:
     # El modelo configurado usa sampling fijo; se evita el aviso repetido.
     warnings.filterwarnings("ignore", message=".*fixed sampling defaults.*")
 
-    print("Preparando datos ficticios y RAG...")
+    print("Preparando datos simulados y RAG...")
     cargar_datos.cargar_datos()
     print(f"Fragmentos indexados: {rag.indexar()}")
 
@@ -101,12 +101,12 @@ def main() -> None:
     ejecutar(
         app,
         "CASO 1: consulta simple de stock",
-        "¿Hay stock de Z en Centro?",
+        "¿Hay stock de Paracetamol en Santiago Centro?",
         "demo-caso-1",
     )
     pausa()
 
-    # Caso 2: interaccion X-Y en la R-1045.
+    # Caso 2: interaccion Warfarina-Aspirina en la R-1045.
     ejecutar(
         app,
         "CASO 2: interacciones de la R-1045",
@@ -115,11 +115,11 @@ def main() -> None:
     )
     pausa()
 
-    # Caso 3: V sin stock en Centro, con alternativa.
+    # Caso 3: Losartán sin stock en Santiago Centro, con alternativa.
     ejecutar(
         app,
-        "CASO 3: R-1050 sin stock de V en Centro, con alternativa",
-        "La R-1050 no tiene stock de V en Centro. ¿Qué alternativa hay?",
+        "CASO 3: R-1050 sin stock de Losartán en Santiago Centro, con alternativa",
+        "La R-1050 no tiene stock de Losartán en Santiago Centro. ¿Qué alternativa hay?",
         "demo-caso-3",
     )
     pausa()

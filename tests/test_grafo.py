@@ -26,7 +26,7 @@ def test_enmascarar_rut_y_correo():
 
 
 def test_enmascarar_no_cambia_texto_normal():
-    texto = "Stock de Z en Centro: 15 unidades."
+    texto = "Stock de Paracetamol en Santiago Centro: 120 unidades."
     assert _enmascarar(texto) == texto
 
 
@@ -68,7 +68,7 @@ def _estado_con_tool(estado_tool: str) -> dict:
                 tool_calls=[
                     {
                         "name": "consultar_stock",
-                        "args": {"principio_activo": "V", "sucursal": "Centro"},
+                        "args": {"principio_activo": "Losartán", "sucursal": "Santiago Centro"},
                         "id": "llamada-1",
                     }
                 ],
@@ -93,11 +93,11 @@ def test_decidir_tras_herramientas_vuelve_al_agente_sin_error():
 def test_parsear_hechos_limpia_ninguno_y_duplicados():
     texto = (
         "NINGUNO\n"
-        "- Trabajo en la sucursal Centro\n"
-        "2. Trabajo en la sucursal Centro\n"
+        "- Trabajo en la sucursal Santiago Centro\n"
+        "2. Trabajo en la sucursal Santiago Centro\n"
         "Prefiero los turnos de mañana"
     )
     assert _parsear_hechos(texto) == [
-        "Trabajo en la sucursal Centro",
+        "Trabajo en la sucursal Santiago Centro",
         "Prefiero los turnos de mañana",
     ]

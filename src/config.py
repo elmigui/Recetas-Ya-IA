@@ -25,6 +25,8 @@ load_dotenv(RAIZ / ".env")
 DIR_FICHAS = RAIZ / "data" / "fichas"
 DIR_CHROMA = RAIZ / "data" / "chroma"
 RUTA_API_SANITARIA = RAIZ / "data" / "externo" / "api_sanitaria.json"
+DIR_RUNS = RAIZ / "runs"
+RUTA_ESCENARIOS = RAIZ / "data" / "evaluacion" / "escenarios.json"
 
 PROVEEDOR = os.getenv("PROVEEDOR", "gemini").strip().lower()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()
@@ -57,6 +59,20 @@ MAX_ITERACIONES = _entero("MAX_ITERACIONES", 6)
 MAX_REPLANIFICACIONES = _entero("MAX_REPLANIFICACIONES", 1)
 # El .env usa 0/1; se convierte a bool para que las herramientas lean claro.
 INVENTARIO_CAIDO = os.getenv("INVENTARIO_CAIDO", "0").strip() == "1"
+
+# Observabilidad (Evaluacion 3). La mejora va apagada por defecto.
+OPTIMIZAR_MEMORIA = _entero("OPTIMIZAR_MEMORIA", 0) == 1
+LOG_PROMPTS = os.getenv("LOG_PROMPTS", "0").strip() == "1"
+# Precios oficiales de referencia para gemini-3.5-flash-lite. Se pueden
+# sobreescribir en .env; Ollama local no tiene costo por token.
+_PRECIO_ENTRADA_DEFECTO = "0.30" if PROVEEDOR == "gemini" else "0"
+_PRECIO_SALIDA_DEFECTO = "2.50" if PROVEEDOR == "gemini" else "0"
+PRECIO_ENTRADA_USD_1M = float(
+    os.getenv("PRECIO_ENTRADA_USD_1M", _PRECIO_ENTRADA_DEFECTO) or 0
+)
+PRECIO_SALIDA_USD_1M = float(
+    os.getenv("PRECIO_SALIDA_USD_1M", _PRECIO_SALIDA_DEFECTO) or 0
+)
 
 
 def _exigir_api_key() -> None:

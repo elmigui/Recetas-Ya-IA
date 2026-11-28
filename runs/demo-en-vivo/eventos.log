@@ -1,0 +1,2 @@
+{"timestamp": "2026-11-28T17:18:58.080", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 1}
+{"timestamp": "2026-11-28T17:19:03.603", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 1}

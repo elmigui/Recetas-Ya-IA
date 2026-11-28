@@ -20,8 +20,12 @@ data/recetaya.db
 data/recetaya.db-journal
 data/chroma/
 
-# Enunciado local de la evaluacion (no forma parte del entregable)
+# Documentos de evaluacion locales (prompts, no forman parte del entregable)
 Enunciado.md
+Evaluacion*.md
+
+# Evidencias locales antiguas de comandos fallidos
+docs/evidencias/
 
 # IDE / OS
 .vscode/

@@ -1,12 +1,24 @@
 {
   "bioequivalentes": {
-    "V": ["W"]
+    "Losartán": ["Losartán potásico"],
+    "Paracetamol": ["Acetaminofén"],
+    "Amoxicilina": ["Amoxicilina trihidrato"]
   },
   "alertas": [
     {
-      "principio_activo": "Y",
+      "principio_activo": "Aspirina",
       "nivel": "alta",
-      "mensaje": "Alerta sanitaria ficticia: Y requiere receta retenida y no debe combinarse con X."
+      "mensaje": "No administrar ácido acetilsalicílico a menores con infecciones virales por riesgo de síndrome de Reye."
+    },
+    {
+      "principio_activo": "Clonazepam",
+      "nivel": "alta",
+      "mensaje": "Receta retenida: benzodiazepina con riesgo de dependencia y depresión respiratoria."
+    },
+    {
+      "principio_activo": "Warfarina",
+      "nivel": "media",
+      "mensaje": "Índice terapéutico estrecho: requiere control de INR y revisión de interacciones."
     }
   ]
 }

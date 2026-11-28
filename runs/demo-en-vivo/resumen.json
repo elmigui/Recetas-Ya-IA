@@ -1,0 +1,104 @@
+{
+  "turnos": 1,
+  "escenarios": 1,
+  "repeticiones": 0,
+  "precision_herramientas": null,
+  "precision_contenido": null,
+  "exactitud_global": null,
+  "consistencia_repeticiones": null,
+  "consistencia_reformulaciones": null,
+  "errores": {
+    "errores_herramienta": 0,
+    "errores_por_turno": 0.0,
+    "pct_turnos_excepcion": 0.0,
+    "pct_turnos_replanificados": 0.0,
+    "pct_turnos_max_iteraciones": 0.0
+  },
+  "latencia": {
+    "p50_ms": 5522.1,
+    "p95_ms": 5522.1,
+    "max_ms": 5522.1,
+    "turnos": 1
+  },
+  "latencia_por_nodo": [
+    {
+      "nodo": "agente",
+      "llamadas": 2,
+      "total_ms": 2108.3,
+      "p50_ms": 1054.1,
+      "p95_ms": 1272.2,
+      "pct_tiempo": 38.2
+    },
+    {
+      "nodo": "planificar",
+      "llamadas": 1,
+      "total_ms": 1379.3,
+      "p50_ms": 1379.3,
+      "p95_ms": 1379.3,
+      "pct_tiempo": 25.0
+    },
+    {
+      "nodo": "recuperar_memoria",
+      "llamadas": 1,
+      "total_ms": 1259.3,
+      "p50_ms": 1259.3,
+      "p95_ms": 1259.3,
+      "pct_tiempo": 22.8
+    },
+    {
+      "nodo": "guardar_memoria",
+      "llamadas": 1,
+      "total_ms": 720.1,
+      "p50_ms": 720.1,
+      "p95_ms": 720.1,
+      "pct_tiempo": 13.0
+    },
+    {
+      "nodo": "herramientas",
+      "llamadas": 1,
+      "total_ms": 10.9,
+      "p50_ms": 10.9,
+      "p95_ms": 10.9,
+      "pct_tiempo": 0.2
+    },
+    {
+      "nodo": "revisar",
+      "llamadas": 1,
+      "total_ms": 0.2,
+      "p50_ms": 0.2,
+      "p95_ms": 0.2,
+      "pct_tiempo": 0.0
+    },
+    {
+      "nodo": "responder",
+      "llamadas": 1,
+      "total_ms": 0.2,
+      "p50_ms": 0.2,
+      "p95_ms": 0.2,
+      "pct_tiempo": 0.0
+    }
+  ],
+  "recursos": {
+    "llamadas_llm": 4,
+    "llamadas_llm_por_turno": 4.0,
+    "tokens_entrada": 2821,
+    "tokens_salida": 67,
+    "tokens_por_turno": 2888.0,
+    "costo": {
+      "configurado": true,
+      "usd": 0.001014
+    },
+    "cpu_promedio_ms": 0.0,
+    "memoria_promedio_mb": 0.0
+  },
+  "lote": "demo-en-vivo",
+  "fecha": "2026-11-28T17:19:03",
+  "modelo": "gemini-3.5-flash-lite",
+  "proveedor": "gemini",
+  "categorias": [
+    "en_vivo"
+  ],
+  "banderas": {
+    "OPTIMIZAR_MEMORIA": false
+  }
+}

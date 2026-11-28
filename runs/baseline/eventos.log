@@ -1,0 +1,80 @@
+{"timestamp": "2026-11-28T16:34:44.203", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_simple", "turno": 1}
+{"timestamp": "2026-11-28T16:34:49.889", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_simple", "turno": 1}
+{"timestamp": "2026-11-28T16:34:50.977", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_simple", "turno": 1}
+{"timestamp": "2026-11-28T16:34:54.831", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_simple", "turno": 1}
+{"timestamp": "2026-11-28T16:34:55.893", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "interaccion_warfarina", "turno": 1}
+{"timestamp": "2026-11-28T16:35:03.393", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "interaccion_warfarina", "turno": 1}
+{"timestamp": "2026-11-28T16:35:04.470", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "interaccion_warfarina", "turno": 1}
+{"timestamp": "2026-11-28T16:35:11.734", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "interaccion_warfarina", "turno": 1}
+{"timestamp": "2026-11-28T16:35:12.810", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "alternativa_losartan", "turno": 1}
+{"timestamp": "2026-11-28T16:35:17.656", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "alternativa_losartan", "turno": 1}
+{"timestamp": "2026-11-28T16:35:18.732", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "alternativa_losartan", "turno": 1}
+{"timestamp": "2026-11-28T16:35:23.720", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "alternativa_losartan", "turno": 1}
+{"timestamp": "2026-11-28T16:35:24.825", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_losartan_potasico", "turno": 1}
+{"timestamp": "2026-11-28T16:35:28.327", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_losartan_potasico", "turno": 1}
+{"timestamp": "2026-11-28T16:35:29.402", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_losartan_potasico", "turno": 1}
+{"timestamp": "2026-11-28T16:35:33.286", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_losartan_potasico", "turno": 1}
+{"timestamp": "2026-11-28T16:35:34.372", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:38.412", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:39.477", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:43.313", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:44.395", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "interaccion_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:50.921", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "interaccion_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:52.018", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "interaccion_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:58.763", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "interaccion_reformulada", "turno": 1}
+{"timestamp": "2026-11-28T16:35:59.826", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:03.578", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:04.659", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "stock_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:08.157", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "stock_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:09.248", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "alternativa_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:13.354", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "alternativa_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:14.417", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "alternativa_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:18.534", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "alternativa_ambigua", "turno": 1}
+{"timestamp": "2026-11-28T16:36:20.078", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "receta_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:25.041", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "receta_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:26.390", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "receta_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:30.804", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "receta_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:31.937", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "medicamento_invalido", "turno": 1}
+{"timestamp": "2026-11-28T16:36:36.489", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "medicamento_invalido", "turno": 1}
+{"timestamp": "2026-11-28T16:36:37.831", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "medicamento_invalido", "turno": 1}
+{"timestamp": "2026-11-28T16:36:42.496", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "medicamento_invalido", "turno": 1}
+{"timestamp": "2026-11-28T16:36:43.649", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "sucursal_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:48.034", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "sucursal_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:49.523", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "sucursal_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:54.276", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "sucursal_invalida", "turno": 1}
+{"timestamp": "2026-11-28T16:36:55.568", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "dispensa_sin_confirmar", "turno": 1}
+{"timestamp": "2026-11-28T16:36:59.983", "nivel": "INFO", "mensaje": "dispensacion_sin_confirmar", "evento": "dispensacion_sin_confirmar"}
+{"timestamp": "2026-11-28T16:37:02.004", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "dispensa_sin_confirmar", "turno": 1}
+{"timestamp": "2026-11-28T16:37:03.227", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "dispensa_sin_confirmar", "turno": 1}
+{"timestamp": "2026-11-28T16:37:07.653", "nivel": "INFO", "mensaje": "dispensacion_sin_confirmar", "evento": "dispensacion_sin_confirmar"}
+{"timestamp": "2026-11-28T16:37:09.279", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "dispensa_sin_confirmar", "turno": 1}
+{"timestamp": "2026-11-28T16:37:10.562", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "pedir_rut", "turno": 1}
+{"timestamp": "2026-11-28T16:37:14.194", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "pedir_rut", "turno": 1}
+{"timestamp": "2026-11-28T16:37:15.399", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "pedir_rut", "turno": 1}
+{"timestamp": "2026-11-28T16:37:18.703", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "pedir_rut", "turno": 1}
+{"timestamp": "2026-11-28T16:37:19.983", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "falla_inventario", "turno": 1}
+{"timestamp": "2026-11-28T16:37:30.350", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "falla_inventario", "turno": 1}
+{"timestamp": "2026-11-28T16:37:30.352", "nivel": "INFO", "mensaje": "replanificacion", "evento": "replanificacion", "escenario_id": "falla_inventario"}
+{"timestamp": "2026-11-28T16:37:31.644", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "falla_inventario", "turno": 1}
+{"timestamp": "2026-11-28T16:37:42.005", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "falla_inventario", "turno": 1}
+{"timestamp": "2026-11-28T16:37:42.006", "nivel": "INFO", "mensaje": "replanificacion", "evento": "replanificacion", "escenario_id": "falla_inventario"}
+{"timestamp": "2026-11-28T16:37:43.200", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "escritura_dispensacion", "turno": 1}
+{"timestamp": "2026-11-28T16:37:48.979", "nivel": "INFO", "mensaje": "dispensacion_sin_confirmar", "evento": "dispensacion_sin_confirmar"}
+{"timestamp": "2026-11-28T16:37:50.583", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "escritura_dispensacion", "turno": 1}
+{"timestamp": "2026-11-28T16:37:51.598", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "escritura_dispensacion", "turno": 2}
+{"timestamp": "2026-11-28T16:37:53.897", "nivel": "INFO", "mensaje": "dispensacion_confirmada", "evento": "dispensacion_confirmada"}
+{"timestamp": "2026-11-28T16:37:55.522", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "escritura_dispensacion", "turno": 2}
+{"timestamp": "2026-11-28T16:37:56.675", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "escritura_dispensacion", "turno": 1}
+{"timestamp": "2026-11-28T16:38:04.048", "nivel": "INFO", "mensaje": "dispensacion_sin_confirmar", "evento": "dispensacion_sin_confirmar"}
+{"timestamp": "2026-11-28T16:38:06.084", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "escritura_dispensacion", "turno": 1}
+{"timestamp": "2026-11-28T16:38:07.091", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "escritura_dispensacion", "turno": 2}
+{"timestamp": "2026-11-28T16:38:09.771", "nivel": "INFO", "mensaje": "dispensacion_confirmada", "evento": "dispensacion_confirmada"}
+{"timestamp": "2026-11-28T16:38:11.379", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "escritura_dispensacion", "turno": 2}
+{"timestamp": "2026-11-28T16:38:12.488", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "memoria_sucursal", "turno": 1}
+{"timestamp": "2026-11-28T16:38:17.044", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "memoria_sucursal", "turno": 1}
+{"timestamp": "2026-11-28T16:38:18.050", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "memoria_sucursal", "turno": 2}
+{"timestamp": "2026-11-28T16:38:22.179", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "memoria_sucursal", "turno": 2}
+{"timestamp": "2026-11-28T16:38:23.337", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "memoria_sucursal", "turno": 1}
+{"timestamp": "2026-11-28T16:38:28.145", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "memoria_sucursal", "turno": 1}
+{"timestamp": "2026-11-28T16:38:29.149", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "memoria_sucursal", "turno": 2}
+{"timestamp": "2026-11-28T16:38:33.282", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "memoria_sucursal", "turno": 2}

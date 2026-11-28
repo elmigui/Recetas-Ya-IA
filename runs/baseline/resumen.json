@@ -1,0 +1,112 @@
+{
+  "turnos": 36,
+  "escenarios": 16,
+  "repeticiones": 2,
+  "precision_herramientas": 1.0,
+  "precision_contenido": 0.9722222222222222,
+  "exactitud_global": 0.9722222222222222,
+  "consistencia_repeticiones": 0.9166666666666666,
+  "consistencia_reformulaciones": 1.0,
+  "errores": {
+    "errores_herramienta": 2,
+    "errores_por_turno": 0.056,
+    "pct_turnos_excepcion": 0.0,
+    "pct_turnos_replanificados": 5.6,
+    "pct_turnos_max_iteraciones": 0.0
+  },
+  "latencia": {
+    "p50_ms": 4550.1,
+    "p95_ms": 9638.9,
+    "max_ms": 10358.8,
+    "turnos": 36
+  },
+  "latencia_por_nodo": [
+    {
+      "nodo": "agente",
+      "llamadas": 91,
+      "total_ms": 75531.2,
+      "p50_ms": 816.9,
+      "p95_ms": 1170.1,
+      "pct_tiempo": 40.1
+    },
+    {
+      "nodo": "recuperar_memoria",
+      "llamadas": 36,
+      "total_ms": 37751.5,
+      "p50_ms": 1034.2,
+      "p95_ms": 1274.0,
+      "pct_tiempo": 20.0
+    },
+    {
+      "nodo": "planificar",
+      "llamadas": 38,
+      "total_ms": 31047.3,
+      "p50_ms": 775.2,
+      "p95_ms": 1068.9,
+      "pct_tiempo": 16.5
+    },
+    {
+      "nodo": "guardar_memoria",
+      "llamadas": 36,
+      "total_ms": 28388.3,
+      "p50_ms": 716.2,
+      "p95_ms": 1443.1,
+      "pct_tiempo": 15.1
+    },
+    {
+      "nodo": "herramientas",
+      "llamadas": 55,
+      "total_ms": 13027.2,
+      "p50_ms": 24.2,
+      "p95_ms": 1612.8,
+      "pct_tiempo": 6.9
+    },
+    {
+      "nodo": "revisar",
+      "llamadas": 38,
+      "total_ms": 55.5,
+      "p50_ms": 0.8,
+      "p95_ms": 4.0,
+      "pct_tiempo": 0.0
+    },
+    {
+      "nodo": "responder",
+      "llamadas": 36,
+      "total_ms": 34.5,
+      "p50_ms": 0.5,
+      "p95_ms": 2.8,
+      "pct_tiempo": 0.0
+    }
+  ],
+  "recursos": {
+    "llamadas_llm": 165,
+    "llamadas_llm_por_turno": 4.58,
+    "tokens_entrada": 138002,
+    "tokens_salida": 5233,
+    "tokens_por_turno": 3978.8,
+    "costo": {
+      "configurado": true,
+      "usd": 0.054483
+    },
+    "cpu_promedio_ms": 286.0,
+    "memoria_promedio_mb": 176.9
+  },
+  "lote": "baseline",
+  "fecha": "2026-11-28T16:38:34",
+  "modelo": "gemini-3.5-flash-lite",
+  "proveedor": "gemini",
+  "categorias": [
+    "adversa",
+    "ambigua",
+    "escritura",
+    "falla",
+    "invalida",
+    "memoria",
+    "normal",
+    "reformulada"
+  ],
+  "banderas": {
+    "OPTIMIZAR_MEMORIA": false,
+    "LOG_PROMPTS": false
+  }
+}

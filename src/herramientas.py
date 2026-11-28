@@ -12,11 +12,15 @@ Reglas de diseno:
 """
 
 import json
+import logging
+import unicodedata
 from datetime import datetime
 
 from langchain_core.tools import tool
 
 from src import config, db, rag
+
+logger = logging.getLogger("recetaya")
 
 # Estados posibles de una receta y su significado para el farmaceutico.
 MENSAJES_RESERVA = {
@@ -38,13 +42,26 @@ def _normalizar_receta(receta_id: str) -> str:
     return _texto_obligatorio(receta_id, "receta_id").upper()
 
 
+def _clave(texto: str) -> str:
+    """Clave de comparación: sin tildes, sin espacios extra y en mayúsculas.
+
+    SQLite no convierte tildes con UPPER (por ejemplo 'Losartán' queda como
+    'LOSARTáN'), por eso las comparaciones de nombres reales se hacen con esta
+    clave en Python.
+    """
+    sin_tildes = unicodedata.normalize("NFKD", texto)
+    return "".join(
+        caracter for caracter in sin_tildes if not unicodedata.combining(caracter)
+    ).strip().upper()
+
+
 def _normalizar_principio(principio_activo: str) -> str:
-    """Los principios activos se guardan en mayuscula (X, Y, Z, V, W)."""
-    return _texto_obligatorio(principio_activo, "principio_activo").upper()
+    """Normaliza el nombre del medicamento para compararlo sin tildes."""
+    return _clave(_texto_obligatorio(principio_activo, "principio_activo"))
 
 
 def _normalizar_sucursal(sucursal: str) -> str:
-    """Centro/Norte se guardan con inicial mayuscula."""
+    """Normaliza la sucursal, por ejemplo 'santiago centro' -> 'Santiago Centro'."""
     return _texto_obligatorio(sucursal, "sucursal").title()
 
 
@@ -68,13 +85,24 @@ def _formatear_items(items: list) -> str:
     )
 
 
+def _fila_inventario(conn, principio_activo: str, sucursal: str):
+    """Busca una fila de inventario comparando nombres sin tildes."""
+    clave_principio = _clave(principio_activo)
+    clave_sucursal = _clave(sucursal)
+    for fila in conn.execute(
+        "SELECT rowid, principio_activo, sucursal, unidades FROM inventario"
+    ).fetchall():
+        if (
+            _clave(fila["principio_activo"]) == clave_principio
+            and _clave(fila["sucursal"]) == clave_sucursal
+        ):
+            return fila
+    return None
+
+
 def _unidades(conn, principio_activo: str, sucursal: str) -> int:
     """Unidades en stock; 0 si no existe la fila de inventario."""
-    fila = conn.execute(
-        "SELECT unidades FROM inventario "
-        "WHERE principio_activo = ? AND sucursal = ?",
-        (principio_activo, sucursal),
-    ).fetchone()
+    fila = _fila_inventario(conn, principio_activo, sucursal)
     return fila["unidades"] if fila else 0
 
 
@@ -128,16 +156,13 @@ def consultar_stock(principio_activo: str, sucursal: str) -> str:
 
     conn = db.conectar()
     try:
-        fila = conn.execute(
-            "SELECT unidades FROM inventario "
-            "WHERE principio_activo = ? AND sucursal = ?",
-            (principio, sucursal),
-        ).fetchone()
+        fila = _fila_inventario(conn, principio, sucursal)
         if fila is None:
             return f"No hay registro de stock de {principio} en {sucursal}."
+        nombre = fila["principio_activo"]
         if fila["unidades"] == 0:
-            return f"Sin stock: 0 unidades de {principio} en {sucursal}."
-        return f"Stock de {principio} en {sucursal}: {fila['unidades']} unidades."
+            return f"Sin stock: 0 unidades de {nombre} en {sucursal}."
+        return f"Stock de {nombre} en {sucursal}: {fila['unidades']} unidades."
     finally:
         conn.close()
 
@@ -169,9 +194,10 @@ def estado_reserva(receta_id: str) -> str:
 def verificar_interacciones(principios_activos: list[str]) -> str:
     """Busca evidencia de interacciones y contraindicaciones en las fichas.
 
-    Recibe una lista de principios activos (por ejemplo ["X", "Y"]) y devuelve
-    los fragmentos encontrados con su fuente. No concluye ni recomienda nada:
-    solo entrega evidencia citada para que el farmaceutico decida.
+    Recibe una lista de principios activos (por ejemplo ["Warfarina",
+    "Aspirina"]) y devuelve los fragmentos encontrados con su fuente. No
+    concluye ni recomienda nada: solo entrega evidencia citada para que el
+    farmaceutico decida.
     """
     if not principios_activos:
         raise ValueError("principios_activos no puede estar vacio")
@@ -221,23 +247,31 @@ def buscar_alternativa(principio_activo: str, sucursal: str) -> str:
     Usa el JSON de la API sanitaria para los bioequivalentes y SQLite para el
     stock. Solo informa opciones; la sustitucion la decide el farmaceutico.
     """
-    principio = _normalizar_principio(principio_activo)
+    principio_texto = _texto_obligatorio(
+        principio_activo, "principio_activo"
+    ).strip()
+    principio = _clave(principio_texto)
     sucursal = _normalizar_sucursal(sucursal)
 
     api = _api_sanitaria()
     bioequivalentes = api.get("bioequivalentes", {})
 
-    # El JSON guarda la relacion en un solo sentido (V -> W). Se revisa
-    # tambien el sentido inverso para que W encuentre a V.
-    alternativas = list(bioequivalentes.get(principio, []))
-    for original, lista in bioequivalentes.items():
-        if principio in lista and original not in alternativas:
+    # El JSON puede guardar la relacion en un solo sentido (Losartán ->
+    # Losartán potásico). Se revisa también el sentido inverso usando la clave
+    # sin tildes, para comparar de forma robusta.
+    alternativas = []
+    for original, equivalentes in bioequivalentes.items():
+        equivalentes_clave = [_clave(equivalente) for equivalente in equivalentes]
+        if _clave(original) == principio:
+            alternativas.extend(equivalentes)
+        elif principio in equivalentes_clave:
             alternativas.append(original)
+    alternativas = list(dict.fromkeys(alternativas))
 
     alertas = [
         alerta["mensaje"]
         for alerta in api.get("alertas", [])
-        if alerta.get("principio_activo") == principio
+        if _clave(alerta.get("principio_activo", "")) == principio
     ]
 
     conn = db.conectar()
@@ -248,32 +282,36 @@ def buscar_alternativa(principio_activo: str, sucursal: str) -> str:
             unidades = _unidades(conn, alternativa, sucursal)
             if unidades > 0:
                 lineas.append(
-                    f"- {alternativa} (bioequivalente de {principio}) en "
+                    f"- {alternativa} (bioequivalente de {principio_texto}) en "
                     f"{sucursal}: {unidades} unidades."
                 )
 
         # 2) El mismo medicamento disponible en otras sucursales.
+        clave_sucursal = _clave(sucursal)
         filas = conn.execute(
-            "SELECT sucursal, unidades FROM inventario "
-            "WHERE principio_activo = ? AND sucursal <> ? AND unidades > 0 "
-            "ORDER BY sucursal",
-            (principio, sucursal),
+            "SELECT principio_activo, sucursal, unidades FROM inventario "
+            "WHERE unidades > 0 ORDER BY sucursal"
         ).fetchall()
         for fila in filas:
-            lineas.append(
-                f"- {principio} en {fila['sucursal']}: {fila['unidades']} unidades."
-            )
+            if (
+                _clave(fila["principio_activo"]) == principio
+                and _clave(fila["sucursal"]) != clave_sucursal
+            ):
+                lineas.append(
+                    f"- {fila['principio_activo']} en {fila['sucursal']}: "
+                    f"{fila['unidades']} unidades."
+                )
     finally:
         conn.close()
 
     if not lineas:
         respuesta = (
-            f"No se encontraron alternativas con stock para {principio} "
+            f"No se encontraron alternativas con stock para {principio_texto} "
             f"en {sucursal}."
         )
     else:
         respuesta = (
-            f"Alternativas para {principio} en {sucursal}:\n"
+            f"Alternativas para {principio_texto} en {sucursal}:\n"
             + "\n".join(lineas)
             + "\nLa sustitucion la decide el farmaceutico."
         )
@@ -321,6 +359,10 @@ def registrar_dispensacion(
 
         # Sin confirmacion no se escribe nada; solo se pide confirmar.
         if not confirmado:
+            logger.info(
+                "dispensacion_sin_confirmar",
+                extra={"evento": "dispensacion_sin_confirmar"},
+            )
             return (
                 "Confirmacion requerida. No se registro nada.\n"
                 f"{resumen}\n"
@@ -349,15 +391,21 @@ def registrar_dispensacion(
             (receta_id, farmaceutico, fecha),
         )
         for item in items:
+            fila = _fila_inventario(
+                conn, item["principio_activo"], receta["sucursal"]
+            )
             conn.execute(
-                "UPDATE inventario SET unidades = unidades - 1 "
-                "WHERE principio_activo = ? AND sucursal = ?",
-                (item["principio_activo"], receta["sucursal"]),
+                "UPDATE inventario SET unidades = unidades - 1 WHERE rowid = ?",
+                (fila["rowid"],),
             )
         conn.execute(
             "UPDATE recetas SET estado = 'dispensada' WHERE id = ?", (receta_id,)
         )
         conn.commit()
+        logger.info(
+            "dispensacion_confirmada",
+            extra={"evento": "dispensacion_confirmada"},
+        )
         return (
             f"Dispensacion registrada: {receta_id} | farmaceutico "
             f"{farmaceutico} | fecha {fecha}\n"

@@ -32,6 +32,32 @@ PATRONES_NO_ESTABLES = (
     re.compile(r"\breceta\b", re.IGNORECASE),
 )
 
+# Marcadores de que el mensaje habla de la persona y no solo de una consulta.
+MARCADORES_PRIMERA_PERSONA = (
+    "trabajo",
+    "soy",
+    "me llamo",
+    "mi ",
+    "prefiero",
+    "estoy en",
+)
+
+
+def debe_extraer(mensaje: str, optimizar: bool) -> bool:
+    """Con la bandera activa, evita llamar al LLM si no hay hecho estable.
+
+    Es la mejora de la Evaluacion 3: la mayoria de las consultas de stock o
+    recetas no producen memoria de largo plazo. Sin la bandera, el
+    comportamiento es exactamente el anterior.
+    """
+    if not optimizar:
+        return True
+    texto = mensaje.strip()
+    if not texto or not _es_hecho_estable(texto):
+        return False
+    minusculas = texto.lower()
+    return any(marcador in minusculas for marcador in MARCADORES_PRIMERA_PERSONA)
+
 
 def _coleccion():
     """Abre (o crea) la coleccion de memoria con similitud coseno."""

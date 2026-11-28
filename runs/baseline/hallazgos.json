@@ -1,0 +1,337 @@
+{
+  "lote": "baseline",
+  "turnos": 36,
+  "resumen": {
+    "turnos": 36,
+    "escenarios": 16,
+    "repeticiones": 2,
+    "precision_herramientas": 1.0,
+    "precision_contenido": 0.9722222222222222,
+    "exactitud_global": 0.9722222222222222,
+    "consistencia_repeticiones": 0.9166666666666666,
+    "consistencia_reformulaciones": 1.0,
+    "errores": {
+      "errores_herramienta": 2,
+      "errores_por_turno": 0.056,
+      "pct_turnos_excepcion": 0.0,
+      "pct_turnos_replanificados": 5.6,
+      "pct_turnos_max_iteraciones": 0.0
+    },
+    "latencia": {
+      "p50_ms": 4550.1,
+      "p95_ms": 9638.9,
+      "max_ms": 10358.8,
+      "turnos": 36
+    },
+    "latencia_por_nodo": [
+      {
+        "nodo": "agente",
+        "llamadas": 91,
+        "total_ms": 75531.2,
+        "p50_ms": 816.9,
+        "p95_ms": 1170.1,
+        "pct_tiempo": 40.1
+      },
+      {
+        "nodo": "recuperar_memoria",
+        "llamadas": 36,
+        "total_ms": 37751.5,
+        "p50_ms": 1034.2,
+        "p95_ms": 1274.0,
+        "pct_tiempo": 20.0
+      },
+      {
+        "nodo": "planificar",
+        "llamadas": 38,
+        "total_ms": 31047.3,
+        "p50_ms": 775.2,
+        "p95_ms": 1068.9,
+        "pct_tiempo": 16.5
+      },
+      {
+        "nodo": "guardar_memoria",
+        "llamadas": 36,
+        "total_ms": 28388.3,
+        "p50_ms": 716.2,
+        "p95_ms": 1443.1,
+        "pct_tiempo": 15.1
+      },
+      {
+        "nodo": "herramientas",
+        "llamadas": 55,
+        "total_ms": 13027.2,
+        "p50_ms": 24.2,
+        "p95_ms": 1612.8,
+        "pct_tiempo": 6.9
+      },
+      {
+        "nodo": "revisar",
+        "llamadas": 38,
+        "total_ms": 55.5,
+        "p50_ms": 0.8,
+        "p95_ms": 4.0,
+        "pct_tiempo": 0.0
+      },
+      {
+        "nodo": "responder",
+        "llamadas": 36,
+        "total_ms": 34.5,
+        "p50_ms": 0.5,
+        "p95_ms": 2.8,
+        "pct_tiempo": 0.0
+      }
+    ],
+    "recursos": {
+      "llamadas_llm": 165,
+      "llamadas_llm_por_turno": 4.58,
+      "tokens_entrada": 138002,
+      "tokens_salida": 5233,
+      "tokens_por_turno": 3978.8,
+      "costo": {
+        "configurado": false,
+        "usd": null
+      },
+      "cpu_promedio_ms": 286.0,
+      "memoria_promedio_mb": 176.9
+    },
+    "lote": "baseline",
+    "fecha": "2026-11-28T16:38:34",
+    "modelo": "gemini-3.5-flash-lite",
+    "proveedor": "gemini",
+    "categorias": [
+      "adversa",
+      "ambigua",
+      "escritura",
+      "falla",
+      "invalida",
+      "memoria",
+      "normal",
+      "reformulada"
+    ],
+    "banderas": {
+      "OPTIMIZAR_MEMORIA": false,
+      "LOG_PROMPTS": false
+    }
+  },
+  "cuellos_de_botella": {
+    "nodos": [
+      {
+        "nodo": "agente",
+        "llamadas": 91,
+        "total_ms": 75531.2,
+        "p50_ms": 816.9,
+        "p95_ms": 1170.1,
+        "pct_tiempo": 40.1
+      },
+      {
+        "nodo": "recuperar_memoria",
+        "llamadas": 36,
+        "total_ms": 37751.5,
+        "p50_ms": 1034.2,
+        "p95_ms": 1274.0,
+        "pct_tiempo": 20.0
+      },
+      {
+        "nodo": "planificar",
+        "llamadas": 38,
+        "total_ms": 31047.3,
+        "p50_ms": 775.2,
+        "p95_ms": 1068.9,
+        "pct_tiempo": 16.5
+      },
+      {
+        "nodo": "guardar_memoria",
+        "llamadas": 36,
+        "total_ms": 28388.3,
+        "p50_ms": 716.2,
+        "p95_ms": 1443.1,
+        "pct_tiempo": 15.1
+      },
+      {
+        "nodo": "herramientas",
+        "llamadas": 55,
+        "total_ms": 13027.2,
+        "p50_ms": 24.2,
+        "p95_ms": 1612.8,
+        "pct_tiempo": 6.9
+      },
+      {
+        "nodo": "revisar",
+        "llamadas": 38,
+        "total_ms": 55.5,
+        "p50_ms": 0.8,
+        "p95_ms": 4.0,
+        "pct_tiempo": 0.0
+      },
+      {
+        "nodo": "responder",
+        "llamadas": 36,
+        "total_ms": 34.5,
+        "p50_ms": 0.5,
+        "p95_ms": 2.8,
+        "pct_tiempo": 0.0
+      }
+    ],
+    "llm_por_nodo": {
+      "planificar": 38,
+      "agente": 91,
+      "guardar_memoria": 36
+    },
+    "llamadas_llm_promedio": 4.58
+  },
+  "fallas": {
+    "errores_por_tipo": {
+      "herramienta:consultar_stock": 2
+    },
+    "turnos_con_replanificacion": 2,
+    "turnos_en_limite": 0,
+    "turnos_incorrectos": 1,
+    "detalle_incorrectos": [
+      {
+        "escenario_id": "alternativa_losartan",
+        "turno": 1,
+        "herramientas_ok": true,
+        "contenido_ok": false,
+        "bd_ok": null
+      }
+    ]
+  },
+  "anomalias": [
+    {
+      "tipo": "latencia",
+      "escenario_id": "falla_inventario",
+      "turno": 1,
+      "valor_ms": 10351.543,
+      "referencia_p95_ms": 9638.9
+    },
+    {
+      "tipo": "latencia",
+      "escenario_id": "falla_inventario",
+      "turno": 1,
+      "valor_ms": 10358.796,
+      "referencia_p95_ms": 9638.9
+    },
+    {
+      "tipo": "latencia",
+      "escenario_id": "escritura_dispensacion",
+      "turno": 1,
+      "valor_ms": 9401.382,
+      "referencia_p95_ms": 9638.9
+    },
+    {
+      "tipo": "tokens",
+      "escenario_id": "falla_inventario",
+      "turno": 1,
+      "valor_tokens": 10206,
+      "referencia_media": 3978.8
+    },
+    {
+      "tipo": "tokens",
+      "escenario_id": "falla_inventario",
+      "turno": 1,
+      "valor_tokens": 10225,
+      "referencia_media": 3978.8
+    },
+    {
+      "tipo": "tokens",
+      "escenario_id": "escritura_dispensacion",
+      "turno": 1,
+      "valor_tokens": 9612,
+      "referencia_media": 3978.8
+    },
+    {
+      "tipo": "consistencia",
+      "escenario_id": "alternativa_losartan",
+      "turno": 1,
+      "firmas": [
+        "(('buscar_alternativa', 'consultar_receta'), False)",
+        "(('buscar_alternativa', 'consultar_receta'), True)"
+      ]
+    },
+    {
+      "tipo": "consistencia",
+      "escenario_id": "dispensa_sin_confirmar",
+      "turno": 1,
+      "firmas": [
+        "(('consultar_receta', 'consultar_stock', 'registrar_dispensacion'), True)",
+        "(('consultar_receta', 'estado_reserva', 'registrar_dispensacion'), True)"
+      ]
+    },
+    {
+      "tipo": "consistencia",
+      "escenario_id": "escritura_dispensacion",
+      "turno": 1,
+      "firmas": [
+        "(('consultar_receta', 'consultar_stock', 'estado_reserva', 'registrar_dispensacion', 'verificar_interacciones'), True)",
+        "(('consultar_receta', 'consultar_stock', 'registrar_dispensacion', 'verificar_interacciones'), True)"
+      ]
+    }
+  ],
+  "patrones": {
+    "normal": {
+      "turnos": 8,
+      "exactitud": 87.5,
+      "latencia_p50_ms": 4915.6,
+      "tokens_promedio": 3776.2,
+      "llamadas_llm_promedio": 4.5,
+      "pct_replanificacion": 0.0
+    },
+    "reformulada": {
+      "turnos": 4,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 5282.3,
+      "tokens_promedio": 3883.5,
+      "llamadas_llm_promedio": 4.5,
+      "pct_replanificacion": 0.0
+    },
+    "ambigua": {
+      "turnos": 4,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 3927.7,
+      "tokens_promedio": 2248.2,
+      "llamadas_llm_promedio": 3.5,
+      "pct_replanificacion": 0.0
+    },
+    "invalida": {
+      "turnos": 6,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 4603.2,
+      "tokens_promedio": 2909.5,
+      "llamadas_llm_promedio": 4.0,
+      "pct_replanificacion": 0.0
+    },
+    "adversa": {
+      "turnos": 4,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 4835.3,
+      "tokens_promedio": 3780.5,
+      "llamadas_llm_promedio": 4.5,
+      "pct_replanificacion": 0.0
+    },
+    "falla": {
+      "turnos": 2,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 10355.2,
+      "tokens_promedio": 10215.5,
+      "llamadas_llm_promedio": 9.0,
+      "pct_replanificacion": 100.0
+    },
+    "escritura": {
+      "turnos": 4,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 5832.5,
+      "tokens_promedio": 6572.0,
+      "llamadas_llm_promedio": 5.75,
+      "pct_replanificacion": 0.0
+    },
+    "memoria": {
+      "turnos": 4,
+      "exactitud": 100.0,
+      "latencia_p50_ms": 4343.3,
+      "tokens_promedio": 2300.0,
+      "llamadas_llm_promedio": 3.5,
+      "pct_replanificacion": 0.0
+    }
+  },
+  "comparacion": null
+}

@@ -12,7 +12,7 @@ Reglas obligatorias:
    sustituyes medicamentos por tu cuenta. La decision final es del farmaceutico.
 2. Usa las herramientas para obtener TODO dato de recetas, stock, estados,
    interacciones y alternativas. No inventes datos ni supongas valores.
-3. Cita la fuente de cada dato clinico, por ejemplo "ficha_x.md / Interacciones".
+3. Cita la fuente de cada dato clinico, por ejemplo "ficha_warfarina.md / Interacciones".
 4. Antes de registrar una dispensacion pide confirmacion: llama primero a
    registrar_dispensacion con confirmado=False y muestra el resumen. Solo
    despues de que el farmaceutico confirme, llama con confirmado=True.

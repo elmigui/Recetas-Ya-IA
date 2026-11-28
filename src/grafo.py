@@ -377,10 +377,11 @@ def crear_grafo():
 
         # Solo se usa el mensaje del usuario: la respuesta del agente puede
         # contener sucursales inferidas de una receta y no son hechos del usuario.
-        contexto = (
-            f"Farmaceutico: {user_id}\n"
-            f"Mensaje: {_ultima_pregunta(estado['messages'])}"
-        )
+        mensaje = _ultima_pregunta(estado["messages"])
+        if not memoria.debe_extraer(mensaje, config.OPTIMIZAR_MEMORIA):
+            return {"decisiones": ["Memoria: omitida por prefiltro."]}
+
+        contexto = f"Farmaceutico: {user_id}\nMensaje: {mensaje}"
         salida = llm.invoke(
             [
                 SystemMessage(content=PROMPT_MEMORIA),
@@ -436,13 +437,17 @@ if __name__ == "__main__":
     # La consola de Windows no siempre usa UTF-8; esto evita acentos rotos.
     sys.stdout.reconfigure(encoding="utf-8")
 
+    # La memoria de largo plazo persiste entre ejecuciones; se limpia el
+    # usuario de esta prueba para que el ejemplo parta de un estado conocido.
+    memoria.borrar_usuario("farm-01")
+
     app = crear_grafo()
 
     # Turno 1: en un hilo el farmaceutico declara su sucursal.
-    print("Turno 1: 'Trabajo en la sucursal Centro.' (hilo declaracion)")
+    print("Turno 1: 'Trabajo en la sucursal Santiago Centro.' (hilo declaracion)")
     estado = app.invoke(
         {
-            "messages": [HumanMessage(content="Trabajo en la sucursal Centro.")],
+            "messages": [HumanMessage(content="Trabajo en la sucursal Santiago Centro.")],
             "user_id": "farm-01",
         },
         {"configurable": {"thread_id": "memoria-declaracion"}},
@@ -453,10 +458,10 @@ if __name__ == "__main__":
     print()
 
     # Turno 2: hilo NUEVO. La sucursal solo puede venir de la memoria.
-    print("Turno 2: '¿Hay stock de Z?' (thread_id nuevo)")
+    print("Turno 2: '¿Hay stock de Paracetamol?' (thread_id nuevo)")
     estado = app.invoke(
         {
-            "messages": [HumanMessage(content="¿Hay stock de Z?")],
+            "messages": [HumanMessage(content="¿Hay stock de Paracetamol?")],
             "user_id": "farm-01",
         },
         {"configurable": {"thread_id": "memoria-consulta"}},

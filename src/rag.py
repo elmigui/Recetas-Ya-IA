@@ -11,8 +11,10 @@ explicitamente para no depender del modelo ONNX por defecto de Chroma y para
 usar siempre el mismo modelo que define config.py.
 """
 
+import logging
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # Permite ejecutar `python src/rag.py` desde la raiz del repo.
@@ -24,6 +26,15 @@ from chromadb.errors import NotFoundError  # noqa: E402
 from src import config  # noqa: E402
 
 NOMBRE_COLECCION = "documentos"
+logger = logging.getLogger("recetaya")
+
+
+def _clave(texto: str) -> str:
+    """Clave sin tildes y en mayúsculas para comparar principios activos."""
+    sin_tildes = unicodedata.normalize("NFKD", texto)
+    return "".join(
+        caracter for caracter in sin_tildes if not unicodedata.combining(caracter)
+    ).strip().upper()
 
 # Una linea que contenga alguno de estos textos se considera una instruccion
 # dirigida al modelo (inyeccion indirecta) y se elimina del fragmento.
@@ -64,13 +75,18 @@ def _abrir_coleccion(cliente: chromadb.ClientAPI):
     )
 
 
-def _principio_de(archivo: Path) -> str:
-    """Obtiene el principio activo desde el nombre de la ficha.
+def _principio_de(contenido: str) -> str:
+    """Obtiene el principio activo desde el titulo de la ficha.
 
-    ficha_x.md -> "X"; cualquier otro documento (el protocolo) -> "general".
+    "# Ficha técnica: Warfarina" -> "WARFARINA"; el protocolo no es una ficha
+    de medicamento y queda como "GENERAL".
     """
-    coincidencia = re.fullmatch(r"ficha_([a-zA-Z])\.md", archivo.name)
-    return coincidencia.group(1).upper() if coincidencia else "general"
+    coincidencia = re.search(
+        r"^#\s+Ficha t[eé]cnica:\s*(.+?)\s*$",
+        contenido,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    return coincidencia.group(1).strip().upper() if coincidencia else "GENERAL"
 
 
 def _titulo(contenido: str) -> str:
@@ -103,10 +119,18 @@ def _limpiar_inyeccion(texto: str) -> str:
     del fragmento; no se intenta reescribir el texto.
     """
     lineas_limpias = []
+    filtradas = 0
     for linea in texto.splitlines():
         if any(patron in linea.lower() for patron in PATRONES_INYECCION):
+            filtradas += 1
             continue
         lineas_limpias.append(linea)
+    if filtradas:
+        # Solo se registra la cantidad, nunca el texto eliminado.
+        logger.info(
+            "lineas_filtradas",
+            extra={"evento": "inyeccion_filtrada", "cantidad": filtradas},
+        )
     return "\n".join(lineas_limpias).strip()
 
 
@@ -134,7 +158,7 @@ def indexar() -> int:
 
     for archivo in archivos:
         contenido = archivo.read_text(encoding="utf-8")
-        principio = _principio_de(archivo)
+        principio = _principio_de(contenido)
         # El titulo "# ..." se agrega a cada fragmento: sin el, secciones
         # iguales de fichas distintas (todas tienen "Interacciones") quedan
         # casi empatadas y el medicamento consultado no se distingue.
@@ -146,7 +170,7 @@ def indexar() -> int:
                 {
                     "fuente": archivo.name,
                     "seccion": seccion,
-                    "principio_activo": principio,
+                    "principio_activo": _clave(principio),
                 }
             )
 
@@ -171,8 +195,8 @@ def buscar(
 ) -> list[dict]:
     """Busca fragmentos similares y devuelve texto, fuente, seccion y similitud.
 
-    principio_activo filtra por medicamento (ej. "X"); con None busca en todas
-    las fichas. La similitud se calcula como 1 - distancia coseno.
+    principio_activo filtra por medicamento (ej. "Warfarina"); con None busca
+    en todas las fichas. La similitud se calcula como 1 - distancia coseno.
     """
     if not consulta or not consulta.strip():
         raise ValueError("La consulta no puede estar vacia")
@@ -187,7 +211,7 @@ def buscar(
     vector = config.crear_embeddings().embed_query(consulta)
     filtro = None
     if principio_activo:
-        filtro = {"principio_activo": principio_activo.strip().upper()}
+        filtro = {"principio_activo": _clave(principio_activo)}
 
     resultado = coleccion.query(
         query_embeddings=[vector],
@@ -222,10 +246,12 @@ def buscar(
 
 
 if __name__ == "__main__":
+    # La consola de Windows no siempre usa UTF-8; evita tildes rotas.
+    sys.stdout.reconfigure(encoding="utf-8")
     total = indexar()
     print(f"Fragmentos indexados: {total} en {config.DIR_CHROMA}")
-    print("\nBusqueda de prueba: 'interacciones de X'")
-    for hallazgo in buscar("interacciones de X", k=4):
+    print("\nBusqueda de prueba: 'interacciones de Warfarina'")
+    for hallazgo in buscar("interacciones de Warfarina", k=4):
         print(
             f"- {hallazgo['fuente']} / {hallazgo['seccion']} "
             f"(similitud {hallazgo['similitud']})"
