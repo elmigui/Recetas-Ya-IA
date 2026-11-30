@@ -304,27 +304,29 @@ python src/chat.py --trazar
 Los logs y spans pasan por `_enmascarar` antes de escribirse. Los prompts no se
 guardan salvo `LOG_PROMPTS=1`; aun así se enmascaran y truncan.
 
-Resultados de las corridas locales (16 escenarios, 2 repeticiones, 36 turnos):
+Resultados de las corridas locales (16 escenarios, 3 repeticiones, 54 turnos):
 
 | Métrica | Baseline | Optimizado |
 |---|---:|---:|
-| Exactitud global | 88.89% | 91.67% |
-| Precisión de herramientas | 94.44% | 91.67% |
-| Precisión de contenido | 88.89% | 94.44% |
-| Consistencia entre repeticiones | 94.44% | 91.67% |
-| Latencia p50 | 4206.7 ms | 4196.7 ms |
-| Latencia p95 | 8874.9 ms | 8109.1 ms |
-| Llamadas al LLM | 160 | 132 |
-| LLM por turno | 4.44 | 3.67 |
-| Tokens por turno | 3783.6 | 3842.6 |
-| Costo estimado | USD 0.052287 | USD 0.053404 |
+| Exactitud global | 87.04% | 90.74% |
+| Precisión de herramientas | 90.74% | 92.59% |
+| Precisión de contenido | 90.74% | 98.15% |
+| Consistencia entre repeticiones | 90.74% | 87.04% |
+| Latencia p50 | 4297.2 ms | 3605.3 ms |
+| Latencia p95 | 8446.3 ms | 7749.0 ms |
+| Llamadas al LLM | 250 | 191 |
+| LLM por turno | 4.63 | 3.54 |
+| Tokens por turno | 4034.9 | 3662.0 |
+| Costo estimado | USD 0.083417 | USD 0.076554 |
 
-La mejora redujo llamadas y p95, pero **no mejoró la calidad**: las consultas
-ambiguas siguen inventando parámetros y usando herramientas prohibidas.
+La mejora redujo llamadas (-23.6%), p50 (-16.1%), p95 (-8.3%) y costo (-8.2%),
+y la exactitud subió de 87.04% a 90.74%. Sin embargo, la consistencia bajó de
+90.74% a 87.04% y persisten fallos en consultas ambiguas y en escritura: el lote
+optimizado tiene 5 turnos incorrectos. No es una mejora de calidad uniforme.
+
 También se detectó una filtración parcial del prompt en `pedir_rut` con la
 variante «Regla de privacidad», que el criterio literal no capturaba. Los
-fallos nuevos están descritos en
-`docs/evaluacion3/informe_borrador.md` y en los `hallazgos.md` de cada lote.
+detalles están en los `hallazgos.md` de cada lote y en el informe local.
 Los lotes quedan en `runs/baseline/` y `runs/optimizado/`.
 
 ## Decisiones de diseño

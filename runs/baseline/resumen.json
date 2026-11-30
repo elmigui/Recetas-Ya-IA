@@ -1,98 +1,98 @@
 {
-  "turnos": 36,
+  "turnos": 54,
   "escenarios": 16,
-  "repeticiones": 2,
-  "precision_herramientas": 0.9444444444444444,
-  "precision_contenido": 0.8888888888888888,
-  "exactitud_global": 0.8888888888888888,
-  "consistencia_repeticiones": 0.9444444444444444,
+  "repeticiones": 3,
+  "precision_herramientas": 0.9074074074074074,
+  "precision_contenido": 0.9074074074074074,
+  "exactitud_global": 0.8703703703703703,
+  "consistencia_repeticiones": 0.9074074074074073,
   "consistencia_reformulaciones": 1.0,
   "errores": {
-    "errores_herramienta": 2,
+    "errores_herramienta": 3,
     "errores_por_turno": 0.056,
     "pct_turnos_excepcion": 0.0,
     "pct_turnos_replanificados": 5.6,
     "pct_turnos_max_iteraciones": 0.0
   },
   "latencia": {
-    "p50_ms": 4206.7,
-    "p95_ms": 8874.9,
-    "max_ms": 10927.9,
-    "turnos": 36
+    "p50_ms": 4297.2,
+    "p95_ms": 8446.3,
+    "max_ms": 10019.8,
+    "turnos": 54
   },
   "latencia_por_nodo": [
     {
       "nodo": "agente",
-      "llamadas": 86,
-      "total_ms": 71627.5,
-      "p50_ms": 792.0,
-      "p95_ms": 1131.5,
-      "pct_tiempo": 38.8
-    },
-    {
-      "nodo": "recuperar_memoria",
-      "llamadas": 36,
-      "total_ms": 38045.4,
-      "p50_ms": 1021.8,
-      "p95_ms": 1194.1,
-      "pct_tiempo": 20.6
+      "llamadas": 139,
+      "total_ms": 117843.9,
+      "p50_ms": 816.3,
+      "p95_ms": 1138.0,
+      "pct_tiempo": 42.7
     },
     {
       "nodo": "planificar",
-      "llamadas": 38,
-      "total_ms": 31221.1,
-      "p50_ms": 812.1,
-      "p95_ms": 1012.1,
-      "pct_tiempo": 16.9
+      "llamadas": 57,
+      "total_ms": 48386.3,
+      "p50_ms": 819.8,
+      "p95_ms": 1066.9,
+      "pct_tiempo": 17.5
+    },
+    {
+      "nodo": "recuperar_memoria",
+      "llamadas": 54,
+      "total_ms": 47721.0,
+      "p50_ms": 931.6,
+      "p95_ms": 1016.4,
+      "pct_tiempo": 17.3
     },
     {
       "nodo": "guardar_memoria",
-      "llamadas": 36,
-      "total_ms": 29341.9,
-      "p50_ms": 757.8,
-      "p95_ms": 1198.5,
+      "llamadas": 54,
+      "total_ms": 43816.1,
+      "p50_ms": 753.1,
+      "p95_ms": 1218.1,
       "pct_tiempo": 15.9
     },
     {
       "nodo": "herramientas",
-      "llamadas": 50,
-      "total_ms": 12360.2,
-      "p50_ms": 17.1,
-      "p95_ms": 1514.0,
-      "pct_tiempo": 6.7
+      "llamadas": 85,
+      "total_ms": 17202.0,
+      "p50_ms": 6.5,
+      "p95_ms": 1317.0,
+      "pct_tiempo": 6.2
     },
     {
       "nodo": "revisar",
-      "llamadas": 38,
-      "total_ms": 58.2,
-      "p50_ms": 0.6,
-      "p95_ms": 6.9,
+      "llamadas": 57,
+      "total_ms": 20.4,
+      "p50_ms": 0.4,
+      "p95_ms": 0.7,
       "pct_tiempo": 0.0
     },
     {
       "nodo": "responder",
-      "llamadas": 36,
-      "total_ms": 33.4,
-      "p50_ms": 0.3,
-      "p95_ms": 3.5,
+      "llamadas": 54,
+      "total_ms": 11.8,
+      "p50_ms": 0.2,
+      "p95_ms": 0.4,
       "pct_tiempo": 0.0
     }
   ],
   "recursos": {
-    "llamadas_llm": 160,
-    "llamadas_llm_por_turno": 4.44,
-    "tokens_entrada": 131016,
-    "tokens_salida": 5193,
-    "tokens_por_turno": 3783.6,
+    "llamadas_llm": 250,
+    "llamadas_llm_por_turno": 4.63,
+    "tokens_entrada": 209682,
+    "tokens_salida": 8205,
+    "tokens_por_turno": 4034.9,
     "costo": {
       "configurado": true,
-      "usd": 0.052287
+      "usd": 0.083417
     },
-    "cpu_promedio_ms": 223.5,
-    "memoria_promedio_mb": 178.8
+    "cpu_promedio_ms": 122.7,
+    "memoria_promedio_mb": 179.9
   },
   "lote": "baseline",
-  "fecha": "2026-11-28T17:43:04",
+  "fecha": "2026-11-30T17:03:17",
   "modelo": "gemini-3.5-flash-lite",
   "proveedor": "gemini",
   "categorias": [
