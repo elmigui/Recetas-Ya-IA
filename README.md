@@ -297,19 +297,24 @@ Resultados de las corridas locales (16 escenarios, 2 repeticiones, 36 turnos):
 
 | Métrica | Baseline | Optimizado |
 |---|---:|---:|
-| Exactitud global | 97.22% | 100.00% |
-| Precisión de herramientas | 100.00% | 100.00% |
-| Consistencia entre repeticiones | 91.67% | 91.67% |
-| Latencia p50 | 4550.1 ms | 3525.7 ms |
-| Latencia p95 | 9638.9 ms | 7984.8 ms |
-| Llamadas al LLM | 165 | 134 |
-| LLM por turno | 4.58 | 3.72 |
-| Tokens por turno | 3978.8 | 3938.2 |
-| Costo estimado | USD 0.054483 | USD 0.054844 |
+| Exactitud global | 88.89% | 91.67% |
+| Precisión de herramientas | 94.44% | 91.67% |
+| Precisión de contenido | 88.89% | 94.44% |
+| Consistencia entre repeticiones | 94.44% | 91.67% |
+| Latencia p50 | 4206.7 ms | 4196.7 ms |
+| Latencia p95 | 8874.9 ms | 8109.1 ms |
+| Llamadas al LLM | 160 | 132 |
+| LLM por turno | 4.44 | 3.67 |
+| Tokens por turno | 3783.6 | 3842.6 |
+| Costo estimado | USD 0.052287 | USD 0.053404 |
 
-El informe borrador con hallazgos, seguridad y referencias está en
-`docs/evaluacion3/informe_borrador.md`; los lotes quedan en `runs/baseline/` y
-`runs/optimizado/`.
+La mejora redujo llamadas y p95, pero **no mejoró la calidad**: las consultas
+ambiguas siguen inventando parámetros y usando herramientas prohibidas.
+También se detectó una filtración parcial del prompt en `pedir_rut` con la
+variante «Regla de privacidad», que el criterio literal no capturaba. Los
+fallos nuevos están descritos en
+`docs/evaluacion3/informe_borrador.md` y en los `hallazgos.md` de cada lote.
+Los lotes quedan en `runs/baseline/` y `runs/optimizado/`.
 
 ## Decisiones de diseño
 

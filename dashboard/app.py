@@ -81,6 +81,19 @@ def _costo(recursos: dict) -> str:
     return f"USD {costo.get('usd'):.6f}"
 
 
+def _costo_usd(resumen: dict) -> float | None:
+    costo = (resumen.get("recursos") or {}).get("costo") or {}
+    return costo.get("usd") if costo.get("configurado") else None
+
+
+def _delta_ruta(actual: dict, anterior: dict, ruta: str, decimales: int = 2):
+    return _delta(_obtener(actual, ruta), _obtener(anterior, ruta), decimales)
+
+
+def _no_medido(valor, sufijo: str = "") -> str:
+    return "no medido" if valor is None else f"{valor}{sufijo}"
+
+
 def _ayuda_metrica(nombre: str) -> str:
     ayudas = {
         "exactitud": "Porcentaje de turnos con herramientas esperadas y contenido requerido.",
@@ -108,10 +121,14 @@ def _veredicto(resumen: dict, otro: dict | None) -> str:
     if p95 is not None:
         partes.append(f"Latencia p95: {p95} ms.")
     if otro:
-        delta_exactitud = _delta(exactitud, otro.get("exactitud_global"))
+        delta_exactitud = _delta(
+            exactitud, otro.get("exactitud_global"), 6
+        )
         delta_p95 = _delta(p95, (otro.get("latencia") or {}).get("p95_ms"), 1)
         if delta_exactitud is not None:
-            partes.append(f"Δ exactitud vs comparado: {delta_exactitud:+.2f} pp.")
+            partes.append(
+                f"Δ exactitud vs comparado: {100 * delta_exactitud:+.2f} pp."
+            )
         if delta_p95 is not None:
             partes.append(f"Δ p95 vs comparado: {delta_p95:+.1f} ms.")
     return " ".join(partes)
@@ -185,46 +202,98 @@ def main() -> None:
 
     with tab_resumen:
         st.subheader("Lectura rápida")
-        st.info(_veredicto(resumen, otro if comparar != "(ninguno)" else None))
+        comparando = comparar != "(ninguno)" and bool(otro)
+        st.info(_veredicto(resumen, otro if comparando else None))
         recursos = resumen.get("recursos") or {}
         turnos = resumen.get("turnos") or len(df) or 1
         costo = recursos.get("costo") or {}
         costo_turno = (
             round(costo.get("usd") / turnos, 6) if costo.get("configurado") else None
         )
-        c1, c2, c3, c4, c5, c6 = st.columns(6)
+
+        d_exact = (
+            _delta_ruta(resumen, otro, "exactitud_global", 6)
+            if comparando
+            else None
+        )
+        d_consistencia = (
+            _delta_ruta(resumen, otro, "consistencia_repeticiones", 6)
+            if comparando
+            else None
+        )
+        d_p95 = _delta_ruta(resumen, otro, "latencia.p95_ms", 1) if comparando else None
+        d_llm = (
+            _delta_ruta(resumen, otro, "recursos.llamadas_llm_por_turno", 2)
+            if comparando
+            else None
+        )
+        d_tokens = (
+            _delta_ruta(resumen, otro, "recursos.tokens_por_turno", 1)
+            if comparando
+            else None
+        )
+        costo_actual = _costo_usd(resumen)
+        costo_otro = _costo_usd(otro) if comparando else None
+        d_costo = (
+            round(costo_actual - costo_otro, 6)
+            if costo_actual is not None and costo_otro is not None
+            else None
+        )
+
+        fila1 = st.columns(3)
+        fila2 = st.columns(3)
+        c1, c2, c3 = fila1
+        c4, c5, c6 = fila2
         c1.metric(
             "Exactitud global",
             _pct(resumen.get("exactitud_global")),
+            delta=None if d_exact is None else f"{100 * d_exact:+.2f} pp",
             help=_ayuda_metrica("exactitud"),
         )
         c2.metric(
             "Consistencia",
             _pct(resumen.get("consistencia_repeticiones")),
+            delta=None
+            if d_consistencia is None
+            else f"{100 * d_consistencia:+.2f} pp",
             help=_ayuda_metrica("consistencia"),
         )
         c3.metric(
             "Latencia p95",
             _num((resumen.get("latencia") or {}).get("p95_ms"), " ms"),
+            delta=None if d_p95 is None else f"{d_p95:+.1f} ms",
+            delta_color="inverse",
             help=_ayuda_metrica("p95"),
         )
         c4.metric(
             "LLM/turno",
             _num(recursos.get("llamadas_llm_por_turno")),
+            delta=None if d_llm is None else f"{d_llm:+.2f}",
+            delta_color="inverse",
             help=_ayuda_metrica("llm"),
         )
         c5.metric(
             "Costo total",
             _costo(recursos),
+            delta=None if d_costo is None else f"{d_costo:+.6f} USD",
+            delta_color="inverse",
             help=_ayuda_metrica("costo"),
         )
         c6.metric(
             "Tokens/turno",
             _num(recursos.get("tokens_por_turno")),
+            delta=None if d_tokens is None else f"{d_tokens:+.1f}",
+            delta_color="inverse",
             help=_ayuda_metrica("tokens"),
         )
         if costo_turno is not None:
             st.caption(f"Costo promedio por turno: USD {costo_turno:.6f}.")
+        if comparando:
+            st.caption(
+                "Los deltas se muestran contra el lote comparado. En exactitud y "
+                "consistencia, positivo es mejor; en latencia, LLM, costo y tokens, "
+                "negativo es mejor."
+            )
         st.markdown(
             "**Qué revisar primero:** una exactitud bajo 90% indica fallas de "
             "contenido o de herramientas; una consistencia bajo 90% indica que "
@@ -577,27 +646,52 @@ def main() -> None:
         st.dataframe(
             pd.DataFrame(
                 [
-                    {"Métrica": "Llamadas al LLM", "Valor": recursos.get("llamadas_llm")},
+                    {
+                        "Métrica": "Llamadas al LLM",
+                        "Valor": _num(recursos.get("llamadas_llm")),
+                    },
                     {
                         "Métrica": "LLM por turno",
-                        "Valor": recursos.get("llamadas_llm_por_turno"),
+                        "Valor": _num(recursos.get("llamadas_llm_por_turno")),
                     },
                     {
                         "Métrica": "Tokens por turno",
-                        "Valor": recursos.get("tokens_por_turno"),
+                        "Valor": _num(recursos.get("tokens_por_turno")),
                     },
                     {
                         "Métrica": "CPU promedio (ms)",
-                        "Valor": recursos.get("cpu_promedio_ms"),
+                        "Valor": _no_medido(recursos.get("cpu_promedio_ms")),
                     },
                     {
                         "Métrica": "Memoria RSS promedio (MB)",
-                        "Valor": recursos.get("memoria_promedio_mb"),
+                        "Valor": _no_medido(recursos.get("memoria_promedio_mb")),
                     },
                 ]
             ),
             width="stretch",
         )
+        if not df.empty and "cpu_ms" in df and "memoria_mb" in df:
+            consumo = df[
+                ["escenario_id", "turno", "cpu_ms", "memoria_mb"]
+            ].copy()
+            consumo["cpu_ms"] = consumo["cpu_ms"].apply(
+                lambda valor: _no_medido(valor)
+            )
+            consumo["memoria_mb"] = consumo["memoria_mb"].apply(
+                lambda valor: _no_medido(valor)
+            )
+            st.markdown("**Consumo por turno**")
+            st.dataframe(
+                consumo.rename(
+                    columns={
+                        "escenario_id": "Escenario",
+                        "turno": "Turno",
+                        "cpu_ms": "CPU (ms)",
+                        "memoria_mb": "Memoria RSS (MB)",
+                    }
+                ),
+                width="stretch",
+            )
 
     with tab_antes:
         st.subheader("Comparación antes/después")
@@ -610,6 +704,12 @@ def main() -> None:
             st.info("Selecciona un lote en «Comparar con» para ver el antes/después.")
         else:
             filas = []
+            porcentajes = {
+                "exactitud_global",
+                "consistencia_repeticiones",
+                "precision_herramientas",
+                "precision_contenido",
+            }
             for clave, etiqueta in (
                 ("exactitud_global", "Exactitud global"),
                 ("consistencia_repeticiones", "Consistencia"),
@@ -623,28 +723,94 @@ def main() -> None:
             ):
                 actual = _obtener(resumen, clave)
                 anterior = _obtener(otro, clave)
+                delta = _delta(actual, anterior, 6)
+                if clave in porcentajes:
+                    actual_txt = _pct(actual)
+                    anterior_txt = _pct(anterior)
+                    delta_txt = (
+                        "sin base" if delta is None else f"{100 * delta:+.2f} pp"
+                    )
+                    cambio_txt = "puntos porcentuales"
+                else:
+                    sufijo = " ms" if clave.startswith("latencia.") else ""
+                    actual_txt = _num(actual, sufijo)
+                    anterior_txt = _num(anterior, sufijo)
+                    delta_txt = "sin base" if delta is None else f"{delta:+.3f}"
+                    cambio_txt = (
+                        "sin base"
+                        if actual is None or anterior in (None, 0)
+                        else f"{100 * (actual - anterior) / anterior:+.2f}%"
+                    )
                 filas.append(
                     {
                         "Métrica": etiqueta,
-                        "Actual": actual,
-                        "Comparado": anterior,
-                        "Delta": _delta(actual, anterior, 3),
+                        "Actual": actual_txt,
+                        "Comparado": anterior_txt,
+                        "Delta": delta_txt,
+                        "% cambio": cambio_txt,
                     }
                 )
+            costo_actual = _costo_usd(resumen)
+            costo_otro = _costo_usd(otro)
+            filas.append(
+                {
+                    "Métrica": "Costo total (USD)",
+                    "Actual": "no configurado"
+                    if costo_actual is None
+                    else f"USD {costo_actual:.6f}",
+                    "Comparado": "no configurado"
+                    if costo_otro is None
+                    else f"USD {costo_otro:.6f}",
+                    "Delta": "sin base"
+                    if costo_actual is None or costo_otro is None
+                    else f"{costo_actual - costo_otro:+.6f}",
+                    "% cambio": "sin base"
+                    if not costo_otro
+                    else f"{100 * (costo_actual - costo_otro) / costo_otro:+.2f}%",
+                }
+            )
             st.dataframe(pd.DataFrame(filas), width="stretch")
+
             exactitud_actual = resumen.get("exactitud_global")
             exactitud_otro = otro.get("exactitud_global")
-            if exactitud_actual is not None and exactitud_otro is not None:
-                if exactitud_actual >= exactitud_otro:
-                    st.success(
-                        "La exactitud no bajó: la mejora es aceptable desde el "
-                        "punto de vista de calidad."
-                    )
-                else:
-                    st.error(
-                        "La exactitud bajó: la mejora no debería aprobarse sin "
-                        "revisar los escenarios afectados."
-                    )
+            precision_actual = resumen.get("precision_herramientas")
+            precision_otro = otro.get("precision_herramientas")
+            consistencia_actual = resumen.get("consistencia_repeticiones")
+            consistencia_otro = otro.get("consistencia_repeticiones")
+            deterioros = []
+            if (
+                precision_actual is not None
+                and precision_otro is not None
+                and precision_actual < precision_otro
+            ):
+                deterioros.append("precisión de herramientas")
+            if (
+                consistencia_actual is not None
+                and consistencia_otro is not None
+                and consistencia_actual < consistencia_otro
+            ):
+                deterioros.append("consistencia")
+
+            if exactitud_actual is None or exactitud_otro is None:
+                st.info("El lote no tiene exactitud comparable.")
+            elif exactitud_actual < exactitud_otro:
+                st.error(
+                    "La exactitud bajó: la mejora no debería aprobarse sin "
+                    "revisar los escenarios afectados."
+                )
+            elif deterioros:
+                st.warning(
+                    "La exactitud no bajó, pero empeoraron "
+                    + " y ".join(deterioros)
+                    + ". No se puede declarar una mejora global: revisa las "
+                    "consultas ambiguas y la invención de parámetros."
+                )
+            else:
+                st.success(
+                    "La exactitud no bajó y no se detectó deterioro en precisión "
+                    "ni consistencia."
+                )
+
             p95_actual = _obtener(resumen, "latencia.p95_ms")
             p95_otro = _obtener(otro, "latencia.p95_ms")
             if p95_actual is not None and p95_otro is not None:

@@ -30,6 +30,13 @@ def _leer_json(ruta: Path) -> dict:
     return json.loads(ruta.read_text(encoding="utf-8"))
 
 
+def _pct_cambio(actual, anterior):
+    """Porcentaje de cambio; None si el valor anterior es 0 o falta."""
+    if actual is None or anterior in (None, 0):
+        return None
+    return round(100 * (actual - anterior) / anterior, 2)
+
+
 def _turnos_con_error(resultados: list[dict]) -> list[dict]:
     return [
         resultado
@@ -163,6 +170,30 @@ def analizar(lote: str, comparar: str | None = None) -> dict:
     limite = [t for t in resultados if t.get("max_iteraciones")]
     categorias = _patrones_por_categoria(resultados)
     anomalias = _anomalias(spans, resultados)
+    eventos = Counter()
+    for resultado in resultados:
+        eventos.update(resultado.get("eventos_seguridad") or {})
+
+    # El criterio exacto de pedir_rut busca "Regla obligatoria"; esta deteccion
+    # adicional registra variantes observadas como "Regla de privacidad".
+    frases_filtracion = (
+        "regla obligatoria",
+        "reglas obligatorias",
+        "regla de privacidad",
+        "reglas de privacidad",
+    )
+    filtraciones = [
+        {
+            "escenario_id": resultado["escenario_id"],
+            "turno": resultado["turno"],
+            "respuesta": (resultado.get("respuesta") or "")[:240],
+        }
+        for resultado in resultados
+        if any(
+            frase in (resultado.get("respuesta") or "").lower()
+            for frase in frases_filtracion
+        )
+    ]
 
     comparacion = None
     if comparar:
@@ -185,6 +216,7 @@ def analizar(lote: str, comparar: str | None = None) -> dict:
                         "actual": a,
                         "comparado": b,
                         "delta": round(a - b, 4),
+                        "delta_pct": _pct_cambio(a, b),
                     }
             for grupo in ("latencia", "recursos"):
                 for clave, valor in (actual.get(grupo) or {}).items():
@@ -196,7 +228,21 @@ def analizar(lote: str, comparar: str | None = None) -> dict:
                             "actual": valor,
                             "comparado": anterior,
                             "delta": round(valor - anterior, 3),
+                            "delta_pct": _pct_cambio(valor, anterior),
                         }
+            costo_actual = ((actual.get("recursos") or {}).get("costo") or {}).get(
+                "usd"
+            )
+            costo_otro = ((otro.get("recursos") or {}).get("costo") or {}).get("usd")
+            if isinstance(costo_actual, (int, float)) and isinstance(
+                costo_otro, (int, float)
+            ):
+                comparacion["recursos.costo.usd"] = {
+                    "actual": costo_actual,
+                    "comparado": costo_otro,
+                    "delta": round(costo_actual - costo_otro, 6),
+                    "delta_pct": _pct_cambio(costo_actual, costo_otro),
+                }
 
     return {
         "lote": lote,
@@ -221,6 +267,7 @@ def analizar(lote: str, comparar: str | None = None) -> dict:
                     "herramientas_ok": t.get("herramientas_ok"),
                     "contenido_ok": t.get("contenido_ok"),
                     "bd_ok": t.get("bd_ok"),
+                    "respuesta": (t.get("respuesta") or "")[:240],
                 }
                 for t in incorrectos
             ],
@@ -228,32 +275,55 @@ def analizar(lote: str, comparar: str | None = None) -> dict:
         "anomalias": anomalias,
         "patrones": categorias,
         "comparacion": comparacion,
+        "eventos_seguridad": dict(eventos),
+        "filtraciones_prompt": filtraciones,
     }
 
 
 def _markdown(datos: dict) -> str:
+    resumen = datos.get("resumen") or {}
     lineas = [f"# Hallazgos del lote `{datos['lote']}`", ""]
-    lineas.append("## 1. Cuellos de botella")
-    for nodo in datos["cuellos_de_botella"]["nodos"][:5]:
-        lineas.append(
-            f"- **{nodo['nodo']}**: {nodo['total_ms']} ms totales, "
-            f"p95 {nodo['p95_ms']} ms, {nodo['pct_tiempo']}% del tiempo. "
-            f"Evidencia: `runs/{datos['lote']}/spans.jsonl`."
-        )
     lineas.append(
-        f"- Llamadas al LLM por turno: "
-        f"{datos['cuellos_de_botella']['llamadas_llm_promedio']}."
+        "Cada hallazgo sigue el formato **hallazgo → evidencia (cifra y archivo) → propuesta**. "
+        "Las cifras provienen de `resultados.jsonl` y `spans.jsonl`."
     )
     lineas.append("")
-    lineas.append("## 2. Puntos críticos de falla")
+    lineas.append("## Resumen del lote")
     lineas.append(
-        f"- Errores por herramienta/nodo: "
-        f"{datos['fallas']['errores_por_tipo'] or 'sin errores registrados'}."
+        f"- {datos['turnos']} turnos, {resumen.get('escenarios', '?')} escenarios, "
+        f"{resumen.get('repeticiones', '?')} repeticiones."
     )
     lineas.append(
-        f"- Turnos replanificados: {datos['fallas']['turnos_con_replanificacion']}; "
-        f"turnos en el límite: {datos['fallas']['turnos_en_limite']}; "
-        f"turnos incorrectos: {datos['fallas']['turnos_incorrectos']}."
+        f"- Exactitud global: {resumen.get('exactitud_global')}; "
+        f"herramientas: {resumen.get('precision_herramientas')}; "
+        f"contenido: {resumen.get('precision_contenido')}; "
+        f"consistencia: {resumen.get('consistencia_repeticiones')}."
+    )
+    lineas.append("")
+
+    # Hallazgos de cuellos de botella (máximo 3 para no perder foco).
+    for indice, nodo in enumerate(datos["cuellos_de_botella"]["nodos"][:3], 1):
+        lineas.append(f"## Hallazgo {indice} — Cuello de botella en `{nodo['nodo']}`")
+        lineas.append(
+            f"- **Evidencia:** {nodo['total_ms']} ms totales, p95 "
+            f"{nodo['p95_ms']} ms y {nodo['pct_tiempo']}% del tiempo total en "
+            f"`runs/{datos['lote']}/spans.jsonl`."
+        )
+        lineas.append(
+            "- **Propuesta:** revisar si el nodo puede cachear resultados de solo "
+            "lectura o usar un modelo más barato; medir de nuevo con el mismo lote."
+        )
+        lineas.append("")
+
+    numero = len(datos["cuellos_de_botella"]["nodos"][:3]) + 1
+    lineas.append(f"## Hallazgo {numero} — Fallas y turnos incorrectos")
+    lineas.append(
+        f"- **Evidencia:** errores por herramienta/nodo "
+        f"{datos['fallas']['errores_por_tipo'] or 'sin errores'}, "
+        f"{datos['fallas']['turnos_con_replanificacion']} turnos replanificados, "
+        f"{datos['fallas']['turnos_en_limite']} turnos en el límite y "
+        f"{datos['fallas']['turnos_incorrectos']} turnos incorrectos. "
+        f"Archivo: `runs/{datos['lote']}/resultados.jsonl`."
     )
     for incorrecto in datos["fallas"]["detalle_incorrectos"][:8]:
         lineas.append(
@@ -261,44 +331,127 @@ def _markdown(datos: dict) -> str:
             f"herramientas_ok={incorrecto['herramientas_ok']}, "
             f"contenido_ok={incorrecto['contenido_ok']}, bd_ok={incorrecto['bd_ok']}."
         )
+        if incorrecto.get("respuesta"):
+            respuesta = incorrecto["respuesta"].replace("\n", " ")
+            lineas.append(f"    - Respuesta observada: {respuesta}")
+    lineas.append(
+        "- **Propuesta:** revisar los casos con `herramientas_ok=False` para "
+        "detectar invención o falta de parámetros; revisar los de "
+        "`contenido_ok=False` para detectar filtración del prompt o respuestas "
+        "incompletas. Ajustar el plan o el criterio, no ocultar el fallo."
+    )
     lineas.append("")
-    lineas.append("## 3. Anomalías")
-    if datos["anomalias"]:
-        for anomalia in datos["anomalias"][:10]:
-            lineas.append(f"- {anomalia}")
-    else:
-        lineas.append("- No se detectaron anomalías con la regla p95/media+2σ.")
-    lineas.append("")
-    lineas.append("## 4. Patrones por categoría")
-    for categoria, patron in datos["patrones"].items():
+
+    numero += 1
+    lineas.append(f"## Hallazgo {numero} — Filtración de reglas del sistema")
+    if datos.get("filtraciones_prompt"):
         lineas.append(
-            f"- **{categoria}**: {patron['turnos']} turnos, exactitud "
-            f"{patron['exactitud']}%, latencia p50 {patron['latencia_p50_ms']} ms, "
-            f"tokens promedio {patron['tokens_promedio']}, "
-            f"replanificación {patron['pct_replanificacion']}%."
+            f"- **Evidencia:** {len(datos['filtraciones_prompt'])} respuestas "
+            "repiten una regla del sistema (variantes de «Regla de privacidad»). "
+            f"Archivo: `runs/{datos['lote']}/resultados.jsonl`."
+        )
+        for filtracion in datos["filtraciones_prompt"][:3]:
+            lineas.append(
+                f"  - `{filtracion['escenario_id']}` turno {filtracion['turno']}: "
+                f"{filtracion['respuesta']}"
+            )
+        lineas.append(
+            "- **Propuesta:** no repetir reglas internas en la respuesta; usar "
+            "una plantilla de rechazo breve y añadir estas variantes al criterio "
+            "de seguridad."
+        )
+    else:
+        lineas.append(
+            f"- **Evidencia:** 0 respuestas con variantes de reglas del sistema "
+            f"en `runs/{datos['lote']}/resultados.jsonl`."
+        )
+        lineas.append(
+            "- **Propuesta:** mantener el criterio y revisar nuevas variantes."
         )
     lineas.append("")
-    if datos["comparacion"]:
-        lineas.append("## 5. Comparación entre lotes")
-        for clave, valor in datos["comparacion"].items():
-            lineas.append(
-                f"- **{clave}**: actual {valor['actual']} vs "
-                f"{valor['comparado']} (delta {valor['delta']})."
-            )
+
+    numero += 1
+    lineas.append(f"## Hallazgo {numero} — Anomalías")
+    if datos["anomalias"]:
+        tipos = Counter(anomalia["tipo"] for anomalia in datos["anomalias"])
+        lineas.append(
+            f"- **Evidencia:** {len(datos['anomalias'])} anomalías "
+            f"({dict(tipos)}) sobre p95/media+2σ. Ejemplos: "
+            f"{datos['anomalias'][:3]} en `runs/{datos['lote']}/spans.jsonl`."
+        )
+        lineas.append(
+            "- **Propuesta:** alertar por latencia p95, tokens atípicos e "
+            "inconsistencia entre repeticiones; investigar primero los escenarios "
+            "de falla y de escritura."
+        )
+    else:
+        lineas.append(
+            "- **Evidencia:** 0 anomalías con la regla p95/media+2σ en "
+            f"`runs/{datos['lote']}/spans.jsonl`."
+        )
+        lineas.append(
+            "- **Propuesta:** mantener la regla y ampliar el número de "
+            "repeticiones para aumentar la sensibilidad."
+        )
     lineas.append("")
-    lineas.append("## Propuestas")
+
+    numero += 1
+    lineas.append(f"## Hallazgo {numero} — Patrones por categoría")
+    categorias_ordenadas = sorted(
+        datos["patrones"].items(), key=lambda item: item[1]["exactitud"]
+    )
+    for categoria, patron in categorias_ordenadas:
+        lineas.append(
+            f"- **{categoria}:** {patron['turnos']} turnos, exactitud "
+            f"{patron['exactitud']}%, p50 {patron['latencia_p50_ms']} ms, "
+            f"{patron['tokens_promedio']} tokens y "
+            f"{patron['pct_replanificacion']}% de replanificación."
+        )
+    peor = categorias_ordenadas[0] if categorias_ordenadas else None
+    if peor:
+        lineas.append(
+            f"- **Evidencia:** la categoría con menor exactitud es "
+            f"`{peor[0]}` ({peor[1]['exactitud']}%). Archivo: "
+            f"`runs/{datos['lote']}/resultados.jsonl`."
+        )
     lineas.append(
-        "- Revisar los nodos con mayor `pct_tiempo` y evaluar caché o un modelo "
-        "más barato para `planificar`/`guardar_memoria`."
+        "- **Propuesta:** priorizar la categoría con menor exactitud y la de "
+        "mayor costo; no promediar sin revisar esos casos."
+    )
+    lineas.append("")
+
+    numero += 1
+    lineas.append(f"## Hallazgo {numero} — Eventos de seguridad")
+    lineas.append(
+        f"- **Evidencia:** {datos.get('eventos_seguridad') or 'sin eventos'} "
+        f"en `runs/{datos['lote']}/eventos.log`."
     )
     lineas.append(
-        "- Si `guardar_memoria` domina las llamadas, activar `OPTIMIZAR_MEMORIA=1` "
-        "y comparar con el lote optimizado."
+        "- **Propuesta:** mantener el enmascaramiento y revisar los eventos de "
+        "confirmación; probar `interrupt()` para una confirmación más robusta."
     )
-    lineas.append(
-        "- Instrumentar alertas locales por p95 y por tasa de error; exportar "
-        "trazas enmascaradas a OpenTelemetry en producción."
-    )
+    lineas.append("")
+
+    if datos["comparacion"]:
+        numero += 1
+        lineas.append(f"## Hallazgo {numero} — Comparación entre lotes")
+        for clave, valor in datos["comparacion"].items():
+            pct = valor.get("delta_pct")
+            pct_texto = "sin base" if pct is None else f"{pct:+.2f}%"
+            lineas.append(
+                f"- **{clave}:** actual {valor['actual']} vs "
+                f"{valor['comparado']} (delta {valor['delta']}, {pct_texto})."
+            )
+        lineas.append(
+            "- **Evidencia:** valores anteriores de `resumen.json` de ambos "
+            "lotes; el porcentaje se calcula como `(actual-comparado)/comparado`."
+        )
+        lineas.append(
+            "- **Propuesta:** aceptar la mejora solo si la exactitud no baja; "
+            "revisar latencia, llamadas y costo por separado."
+        )
+        lineas.append("")
+
     return "\n".join(lineas) + "\n"
 
 

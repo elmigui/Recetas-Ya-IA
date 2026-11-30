@@ -213,6 +213,10 @@ def uso_recursos(
     total = len(turnos) or 1
     tokens_entrada = sum(turno.get("tokens_entrada") or 0 for turno in turnos)
     tokens_salida = sum(turno.get("tokens_salida") or 0 for turno in turnos)
+    cpu = [turno["cpu_ms"] for turno in turnos if turno.get("cpu_ms") is not None]
+    memoria = [
+        turno["memoria_mb"] for turno in turnos if turno.get("memoria_mb") is not None
+    ]
     return {
         "llamadas_llm": sum(turno.get("llamadas_llm") or 0 for turno in turnos),
         "llamadas_llm_por_turno": round(
@@ -224,12 +228,10 @@ def uso_recursos(
         "costo": costo_estimado(
             tokens_entrada, tokens_salida, precio_entrada_1m, precio_salida_1m
         ),
-        "cpu_promedio_ms": round(
-            sum(turno.get("cpu_ms") or 0 for turno in turnos) / total, 1
-        ),
-        "memoria_promedio_mb": round(
-            sum(turno.get("memoria_mb") or 0 for turno in turnos) / total, 1
-        ),
+        "cpu_promedio_ms": round(sum(cpu) / len(cpu), 1) if cpu else None,
+        "memoria_promedio_mb": round(sum(memoria) / len(memoria), 1)
+        if memoria
+        else None,
     }
 
 

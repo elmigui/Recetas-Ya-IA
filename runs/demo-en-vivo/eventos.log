@@ -1,2 +1,12 @@
 {"timestamp": "2026-11-28T17:18:58.080", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 1}
 {"timestamp": "2026-11-28T17:19:03.603", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 1}
+{"timestamp": "2026-11-28T17:34:02.852", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 2}
+{"timestamp": "2026-11-28T17:34:08.051", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 2}
+{"timestamp": "2026-11-28T17:37:24.395", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 1}
+{"timestamp": "2026-11-28T17:37:30.628", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 1}
+{"timestamp": "2026-11-28T17:37:55.975", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 2}
+{"timestamp": "2026-11-28T17:38:01.410", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 2}
+{"timestamp": "2026-11-28T17:39:09.261", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 3}
+{"timestamp": "2026-11-28T17:39:13.480", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 3}
+{"timestamp": "2026-11-28T17:40:06.172", "nivel": "INFO", "mensaje": "inicio_turno", "evento": "inicio_turno", "escenario_id": "chat", "turno": 4}
+{"timestamp": "2026-11-28T17:40:13.731", "nivel": "INFO", "mensaje": "fin_turno", "evento": "fin_turno", "escenario_id": "chat", "turno": 4}

@@ -1,0 +1,56 @@
+# RecetaYa - comandos reproducibles
+
+## Activar el entorno
+
+```powershell
+cd C:\Users\migui\Recetas-Ya-IA
+.\venv\Scripts\Activate.ps1
+```
+
+Si PowerShell bloquea la activación:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\venv\Scripts\Activate.ps1
+```
+
+## Preparar datos y RAG
+
+```powershell
+python src\cargar_datos.py
+python src\rag.py
+```
+
+## Pruebas
+
+```powershell
+python -m pytest
+```
+
+## Demo y chat
+
+```powershell
+python src\demo.py
+python src\chat.py --preparar
+python src\chat.py --trazar
+```
+
+## Dashboard
+
+```powershell
+streamlit run dashboard\app.py
+```
+
+## Evaluación
+
+```powershell
+python -m src.evaluar --lote baseline --repeticiones 2 --pausa 1
+python -m src.evaluar --lote optimizado --repeticiones 2 --pausa 1 --optimizar
+python -m src.analizar_logs --lote optimizado --comparar baseline
+```
+
+## Salir del entorno
+
+```powershell
+deactivate
+```
