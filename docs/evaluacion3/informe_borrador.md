@@ -32,6 +32,26 @@ flowchart LR
   comparación entre lotes.
 - `dashboard/app.py`: Streamlit + Plotly; solo lee `runs/`.
 
+## 2.1 Bocetos de diseño
+
+Fuente editable con los diagramas Mermaid: [diseno.md](diseno.md).
+
+### Diagrama entidad-relación
+
+![Diagrama ER](diseno/01_er.svg)
+
+### Diagrama de secuencia
+
+![Diagrama de secuencia](diseno/02_secuencia.svg)
+
+### Diagrama de estados de la receta
+
+![Diagrama de estados](diseno/03_estados.svg)
+
+### Flujo de observabilidad
+
+![Flujo de observabilidad](diseno/04_observabilidad.svg)
+
 ## 3. Escenarios y variabilidad
 
 16 escenarios, 2 repeticiones, 36 turnos por lote:

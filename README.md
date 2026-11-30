@@ -219,6 +219,17 @@ graph TD;
 La arista `herramientas -> revisar` es la salida temprana ante un error de
 herramienta, para no insistir con un servicio caído.
 
+## Bocetos de diseño
+
+Diagramas editables en [docs/evaluacion3/diseno.md](docs/evaluacion3/diseno.md):
+
+- [Diagrama entidad-relación](docs/evaluacion3/diseno/01_er.svg)
+- [Diagrama de secuencia](docs/evaluacion3/diseno/02_secuencia.svg)
+- [Diagrama de estados](docs/evaluacion3/diseno/03_estados.svg)
+- [Flujo de observabilidad](docs/evaluacion3/diseno/04_observabilidad.svg)
+
+También están disponibles como PNG en `docs/evaluacion3/diseno/`.
+
 ## Pruebas
 
 ```powershell
