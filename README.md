@@ -16,6 +16,11 @@ pacientes, los RUT, las recetas y los farmacéuticos son ficticios para no usar
 datos personales. El conjunto es una simulación educativa y **no debe usarse
 para decisiones clínicas reales**.
 
+## Documentación de evaluaciones
+
+- **Evaluación 2:** [informe](<docs/evaluacion2/INFORME EVALUACIÓN 2_MAML_.docx>) · [presentación](<docs/evaluacion2/PRESENTACIÓN EVALUACIÓN 2_MAML_.pdf>) · [video](<docs/evaluacion2/Grabación EVALUACIÓN 2_MAML_.mp4>)
+- **Evaluación 3:** [informe](docs/evaluacion3/informe_final.pdf) · [presentación](docs/evaluacion3/presentacion/RecetaYa_Evaluacion3_Observabilidad.pdf) · [video](docs/evaluacion3/presentacion/Grabacion_Presentacion_EVAL3_MAML.mp4)
+
 ## Requisitos
 
 - Python 3.11 o superior (probado con 3.13.9).
