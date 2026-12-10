@@ -20,7 +20,7 @@ para decisiones clínicas reales**.
 
 - **Evaluación 2:** [informe](<docs/evaluacion2/INFORME EVALUACIÓN 2_MAML_.docx>) · [presentación](<docs/evaluacion2/PRESENTACIÓN EVALUACIÓN 2_MAML_.pdf>) · [video](<docs/evaluacion2/Grabación EVALUACIÓN 2_MAML_.mp4>)
 - **Evaluación 3:** [informe](docs/evaluacion3/informe_final.pdf) · [presentación](docs/evaluacion3/presentacion/RecetaYa_Evaluacion3_Observabilidad.pdf) · [video](docs/evaluacion3/presentacion/Grabacion_Presentacion_EVAL3_MAML.mp4)
-- **Examen final:** [informe](<docs/examen/Informe RecetaYa Examen.docx>) · [presentación](<docs/examen/Presentación RecetaYa Examen.pdf>) · [video](<docs/examen/Grabación RecetaYa Examen.mp4>)
+- **Examen final:** [informe](<docs/examen/Informe RecetaYa Examen.docx>) · [presentación](<docs/examen/Presentación RecetaYa Examen.pdf>) · [video](<docs/examen/Grabación RecetaYa Examen.mp4>) · [notebook](docs/examen/RecetaYa_Evaluacion_Final.ipynb)
 
 ## Requisitos
 
